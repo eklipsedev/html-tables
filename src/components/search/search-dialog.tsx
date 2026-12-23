@@ -14,7 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { searchItems, type SearchItem } from "@/lib/search";
 
-export function SearchDialog({ items }: { items: SearchItem[] }) {
+export function SearchDialog({ items, variant = "header" }: { items: SearchItem[]; variant?: "header" | "menu" }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -39,12 +39,17 @@ export function SearchDialog({ items }: { items: SearchItem[] }) {
         type="button"
         variant="outline"
         size="sm"
-        className="h-9 gap-2 rounded-md border-border bg-white px-3 text-[13px] text-muted-foreground hover:text-foreground"
+        className={
+          variant === "menu"
+            ? "h-11 w-full justify-start gap-2 rounded-md border-border bg-white px-3 text-[13px] text-muted-foreground hover:text-foreground"
+            : "size-11 gap-2 rounded-md border-border bg-white px-0 text-[13px] text-muted-foreground hover:text-foreground sm:h-9 sm:w-auto sm:px-3 lg:size-auto"
+        }
         onClick={() => setOpen(true)}
-        data-testid="search-button"
+        data-testid={variant === "menu" ? "search-button-menu" : "search-button"}
+        aria-label="Search HTML Tables"
       >
-        <Search className="size-3.5" />
-        <span className="hidden sm:inline">Search</span>
+        <Search className="size-4 sm:size-3.5" />
+        <span className={variant === "menu" ? "inline" : "hidden sm:inline"}>{variant === "menu" ? "Search HTML Tables" : "Search"}</span>
         <kbd className="ml-0.5 hidden h-[18px] items-center rounded border border-border bg-muted px-1.5 font-mono text-[10px] leading-none text-muted-foreground md:inline-flex">
           ⌘K
         </kbd>

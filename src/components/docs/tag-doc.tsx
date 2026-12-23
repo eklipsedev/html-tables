@@ -1,5 +1,6 @@
 import { CompactReferenceCard } from "@/components/docs/reference-element-card";
 import { Breadcrumbs } from "@/components/docs/breadcrumbs";
+import { MobileDocNavSlot } from "@/components/docs/mobile-doc-nav";
 import { CommonMistakeBlock } from "@/components/docs/common-mistake";
 import { DocCallout } from "@/components/docs/doc-callout";
 import { HighlightedCode } from "@/components/docs/highlighted-code";
@@ -55,7 +56,7 @@ export async function TagDoc({
         ]}
       />
       <p className="eyebrow mt-5">HTML element</p>
-      <h1 className="mt-2 text-[32px] leading-tight font-semibold tracking-[-0.03em] md:text-[38px]">
+      <h1 className="mt-2 text-[28px] leading-tight font-semibold tracking-[-0.03em] sm:text-[32px] md:text-[38px]">
         <span className="sr-only">{`HTML ${doc.slug} tag`}</span>
         <span aria-hidden="true">
           HTML <span className="font-mono text-brand-dark">{formatTagName(doc.slug)}</span> Tag
@@ -64,6 +65,7 @@ export async function TagDoc({
       <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
         {doc.directorySummary || TAG_SUMMARIES[doc.slug as TagSlug] || doc.definition}
       </p>
+      <MobileDocNavSlot />
 
       <section id="definition" className="scroll-mt-24 mt-10">
         <h2 className="text-[22px] font-semibold tracking-tight text-foreground">Definition</h2>

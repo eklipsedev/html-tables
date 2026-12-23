@@ -28,9 +28,10 @@ import { useGeneratorStore } from "@/stores/generator-store";
 import { CodePanel } from "./code-panel";
 import { CollapsedPanelRail } from "./collapsed-panel-rail";
 import { ImportDialog } from "./import-dialog";
+import { MobileModeSwitcher } from "./mobile-mode-switcher";
 import { GeneratorSidebar } from "./sidebar";
 import { TableEditor } from "./table-editor";
-import { GeneratorToolbar } from "./toolbar";
+import { GeneratorToolbar, SaveStatus } from "./toolbar";
 
 export function GeneratorApp() {
   const pathname = usePathname();
@@ -41,7 +42,6 @@ export function GeneratorApp() {
   const persistEnabled = useGeneratorStore((state) => state.persistEnabled);
   const setSaveStatus = useGeneratorStore((state) => state.setSaveStatus);
   const mobileMode = useGeneratorStore((state) => state.mobileMode);
-  const setMobileMode = useGeneratorStore((state) => state.setMobileMode);
   const settingsCollapsed = useGeneratorStore((state) => state.settingsCollapsed);
   const setSettingsCollapsed = useGeneratorStore((state) => state.setSettingsCollapsed);
   const codeCollapsed = useGeneratorStore((state) => state.codeCollapsed);
@@ -180,7 +180,7 @@ export function GeneratorApp() {
     <div
       id="generator"
       tabIndex={-1}
-      className={`flex scroll-mt-20 flex-col gap-3 outline-none ${focusMode ? "h-dvh min-h-0 py-2" : "min-h-[70vh]"}`}
+      className={`flex scroll-mt-20 flex-col gap-2 outline-none lg:gap-3 ${focusMode ? "h-dvh min-h-0 py-2 pb-[env(safe-area-inset-bottom)]" : "lg:min-h-[70vh]"}`}
       data-testid="generator"
     >
       {hydrated && table.sourceKind === "restored" && pathname.startsWith("/convert") ? (
@@ -200,20 +200,8 @@ export function GeneratorApp() {
         </div>
       ) : null}
       <GeneratorToolbar />
-      <div className="flex gap-1 lg:hidden" role="tablist" aria-label="Generator modes">
-        {(["edit", "style", "code"] as const).map((mode) => (
-          <Button
-            key={mode}
-            size="sm"
-            variant={mobileMode === mode ? "default" : "outline"}
-            onClick={() => setMobileMode(mode)}
-            data-testid={`mode-${mode}`}
-          >
-            {mode === "edit" ? "Edit" : mode === "style" ? "Style" : "Code"}
-          </Button>
-        ))}
-      </div>
-      <div className={`grid min-h-0 gap-3 lg:grid-cols-[auto_minmax(0,1fr)_auto] ${focusMode ? "h-full min-h-0" : "h-[min(74vh,800px)] min-h-[520px]"}`}>
+      <MobileModeSwitcher />
+      <div className={`grid min-h-0 gap-3 lg:grid-cols-[auto_minmax(0,1fr)_auto] ${focusMode ? "h-full min-h-0" : "lg:h-[min(74vh,800px)] lg:min-h-[520px]"}`}>
         <div className={`${mobileMode === "style" ? "block" : "hidden"} min-h-0 lg:block`}>
           {settingsCollapsed ? (
             <>
@@ -228,7 +216,7 @@ export function GeneratorApp() {
             </div>
           )}
         </div>
-        <div className={`${mobileMode === "edit" ? "flex" : "hidden"} min-h-0 min-w-0 flex-col lg:flex`}>
+        <div className={`${mobileMode === "edit" || mobileMode === "preview" ? "flex" : "hidden"} min-h-0 min-w-0 flex-col lg:flex`}>
           <TableEditor />
         </div>
         <div className={`${mobileMode === "code" ? "block" : "hidden"} min-h-0 min-w-0 lg:block`}>
@@ -245,6 +233,9 @@ export function GeneratorApp() {
             </div>
           )}
         </div>
+      </div>
+      <div className="flex min-h-5 items-center lg:hidden">
+        <SaveStatus />
       </div>
       <p className={`flex items-start gap-2 text-[13px] leading-5 text-muted-foreground ${focusMode ? "hidden" : ""}`}>
         <Shield className="mt-0.5 size-3.5 shrink-0 text-brand-dark" aria-hidden="true" />

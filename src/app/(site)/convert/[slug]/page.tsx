@@ -30,10 +30,10 @@ export default async function ConvertPage({ params }: { params: Promise<{ slug: 
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   return (
-    <main className="site-wrap flex w-full flex-1 flex-col gap-8 py-6">
-      <section className="max-w-3xl space-y-2">
+    <main className="site-wrap flex w-full flex-1 flex-col gap-5 py-4 md:gap-8 md:py-6">
+      <section className="max-w-3xl space-y-1.5 md:space-y-2">
         <p className="eyebrow">Convert</p>
-        <h1 className="text-[32px] font-semibold tracking-[-0.03em]" data-testid="converter-title">
+        <h1 className="text-[28px] font-semibold tracking-[-0.03em] sm:text-[32px]" data-testid="converter-title">
           {doc.title}
         </h1>
         <p className="text-base text-muted-foreground">{doc.intro}</p>

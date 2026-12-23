@@ -57,12 +57,12 @@ function CodeView({ code, language, testId }: { code: string; language: string; 
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 overflow-auto font-mono text-[13px] leading-6">
-      <ol className="sticky left-0 select-none border-r border-white/10 bg-code px-2.5 py-4 text-right text-[11px] leading-6 text-zinc-500">
+      <ol className="sticky left-0 select-none border-r border-white/10 bg-code px-2 py-3 text-right text-[11px] leading-6 text-zinc-500 sm:px-2.5 sm:py-4">
         {lines.map((_, index) => (
           <li key={index}>{index + 1}</li>
         ))}
       </ol>
-      <pre className="min-w-0 flex-1 overflow-x-auto p-4 text-zinc-100">
+      <pre className="min-w-0 flex-1 overflow-x-auto p-3 text-zinc-100 sm:p-4">
         <code data-testid={testId} dangerouslySetInnerHTML={{ __html: html }} />
       </pre>
     </div>
@@ -154,7 +154,7 @@ export function CodePanel() {
 
   return (
     <section
-      className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-zinc-800 bg-code text-zinc-100 shadow-[var(--shadow-panel)]"
+      className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-zinc-800 bg-code text-zinc-100 shadow-[var(--shadow-panel)] max-lg:min-h-[24rem] lg:h-full"
       data-testid="code-panel"
     >
       <GeneratorPanelHeader title="Code" variant="dark">
@@ -193,13 +193,13 @@ export function CodePanel() {
             <Button
               size="sm"
               variant="ghost"
-              className="h-7 px-2 text-zinc-400 hover:bg-white/10 hover:text-white"
+              className="h-9 px-2.5 text-zinc-400 hover:bg-white/10 hover:text-white lg:h-7"
               onClick={copyCode}
               data-testid="copy-code"
               aria-label={copyTooltip}
             >
               {copied ? <Check /> : <Copy />}
-              {copied ? "Copied" : "Copy"}
+              {copied ? "Copied ✓" : "Copy"}
             </Button>
           </TooltipTrigger>
           <TooltipContent>{copyTooltip}</TooltipContent>
@@ -209,7 +209,7 @@ export function CodePanel() {
             <Button
               size="sm"
               variant="ghost"
-              className="h-7 px-2 text-zinc-400 hover:bg-white/10 hover:text-white"
+              className="h-9 px-2.5 text-zinc-400 hover:bg-white/10 hover:text-white lg:h-7"
               data-testid="download-html"
               aria-label="Download HTML file"
               onClick={() =>

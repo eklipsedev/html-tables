@@ -18,12 +18,12 @@ export function CollectionHero({
   actions?: ReactNode;
 }) {
   return (
-    <div className="editorial-wrap pt-8 pb-2 md:pt-10">
+    <div className="editorial-wrap pt-6 pb-2 md:pt-10">
       <Breadcrumbs items={crumbs} />
-      <section className="relative mt-6 min-h-[9.5rem] overflow-hidden pb-2 md:pr-[min(36%,18rem)]">
+      <section className="relative mt-4 min-h-0 overflow-hidden pb-2 md:mt-6 md:min-h-[9.5rem] md:pr-[min(36%,18rem)]">
         <CollectionIntroArt token={token} />
         <p className="eyebrow">{eyebrow}</p>
-        <h1 className="mt-2 max-w-2xl text-[32px] leading-tight font-semibold tracking-[-0.03em] md:text-[38px]">
+        <h1 className="mt-2 max-w-2xl text-[28px] leading-tight font-semibold tracking-[-0.03em] sm:text-[32px] md:text-[38px]">
           {title}
         </h1>
         <p className="mt-3 max-w-xl text-[15px] leading-6 text-muted-foreground md:text-base">{description}</p>

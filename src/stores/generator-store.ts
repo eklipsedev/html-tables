@@ -41,7 +41,7 @@ import {
 } from "@/lib/table-engine";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "unavailable" | "disabled";
-export type MobileMode = "edit" | "style" | "code";
+export type MobileMode = "edit" | "style" | "preview" | "code";
 export type Selection = { rowIndex: number; columnIndex: number } | null;
 
 type GeneratorState = {
@@ -161,10 +161,22 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => ({
     }),
   setSelection: (selection) => set({ selection }),
   setEditing: (editing) => set({ editing }),
-  setMobileMode: (mobileMode) => set({ mobileMode }),
+  setMobileMode: (mobileMode) =>
+    set({
+      mobileMode,
+      previewMode: mobileMode === "preview" ? true : mobileMode === "edit" ? false : get().previewMode,
+      editing: mobileMode === "preview" ? false : get().editing,
+    }),
   setSettingsCollapsed: (settingsCollapsed) => set({ settingsCollapsed }),
   setCodeCollapsed: (codeCollapsed) => set({ codeCollapsed }),
-  setPreviewMode: (previewMode) => set({ previewMode, editing: previewMode ? false : get().editing }),
+  setPreviewMode: (previewMode) => {
+    const current = get().mobileMode;
+    set({
+      previewMode,
+      editing: previewMode ? false : get().editing,
+      mobileMode: previewMode ? (current === "edit" ? "preview" : current) : current === "preview" ? "edit" : current,
+    });
+  },
   setImportOpen: (importOpen) => set({ importOpen }),
   setSaveStatus: (saveStatus, lastSavedAt) =>
     set((state) => ({ saveStatus, lastSavedAt: lastSavedAt === undefined ? state.lastSavedAt : lastSavedAt })),

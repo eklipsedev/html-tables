@@ -58,7 +58,7 @@ export function ConversionTools() {
             <Link
               key={tool.href + tool.title}
               href={tool.href}
-              className="group flex h-full gap-3.5 rounded-lg border border-border bg-white p-5 transition-colors duration-150 hover:border-brand/50 hover:shadow-[0_0_0_1px_rgb(239_68_68_/_0.12)]"
+              className="group flex h-full gap-3.5 rounded-lg border border-border bg-white p-4 transition-colors duration-150 hover:border-brand/50 hover:shadow-[0_0_0_1px_rgb(239_68_68_/_0.12)] sm:p-5"
             >
               <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-brand-soft text-brand-dark">
                 <Icon className="size-5" />

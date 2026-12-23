@@ -63,18 +63,18 @@ function ColorField({
           </button>
         ) : null}
       </div>
-      <div className="flex h-8 overflow-hidden rounded-md border border-input">
+      <div className="flex h-11 overflow-hidden rounded-md border border-input lg:h-8">
         <input
           type="color"
           value={/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value) ? value : "#ffffff"}
           onChange={(event) => onChange(event.target.value)}
-          className="h-8 w-8 cursor-pointer border-0 bg-transparent p-0"
+          className="h-11 w-11 cursor-pointer border-0 bg-transparent p-0 lg:h-8 lg:w-8"
           aria-label={`${label} picker`}
         />
         <Input
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="h-8 rounded-none border-0 font-mono text-xs focus-visible:ring-0"
+          className="h-11 rounded-none border-0 font-mono text-xs focus-visible:ring-0 lg:h-8"
         />
       </div>
     </div>
@@ -83,7 +83,7 @@ function ColorField({
 
 function SectionTrigger({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <AccordionTrigger className="py-2.5 text-[13px] leading-5 hover:no-underline">
+    <AccordionTrigger className="min-h-11 py-3 text-[13px] leading-5 hover:no-underline lg:min-h-0 lg:py-2.5">
       <span className="flex items-center gap-2">
         <span className="text-muted-foreground">{icon}</span>
         {children}
@@ -107,8 +107,8 @@ export function GeneratorSidebar() {
   const styles = table.styles;
 
   return (
-    <aside className="flex h-full min-h-0 w-full flex-col overflow-auto rounded-lg border border-border bg-white shadow-[var(--shadow-panel)]" data-testid="style-sidebar">
-      <GeneratorPanelHeader title="Table settings" icon={<SlidersHorizontal className="size-3.5" aria-hidden="true" />}>
+    <aside className="flex min-h-0 w-full flex-col overflow-auto rounded-lg border border-border bg-white shadow-[var(--shadow-panel)] max-lg:h-auto lg:h-full" data-testid="style-sidebar">
+      <GeneratorPanelHeader title="Table settings" hideOnMobile icon={<SlidersHorizontal className="size-3.5" aria-hidden="true" />}>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button

@@ -54,7 +54,7 @@ export default function FaqIndexPage() {
         }
       />
       <div className="editorial-wrap">
-        <section className="border-t border-border pt-14 pb-16 md:pt-16 md:pb-20">
+        <section className="border-t border-border pt-10 pb-12 md:pt-16 md:pb-20">
           <div className="flex items-baseline gap-3">
             <h2 className="text-[15px] font-medium">All questions</h2>
             <span className="h-px min-w-8 flex-1 bg-border" aria-hidden="true" />

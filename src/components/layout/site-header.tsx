@@ -97,26 +97,28 @@ export function SiteHeader({ searchItems = [] }: { searchItems?: SearchItem[] })
           ) : null}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="outline" size="icon" className="lg:hidden" aria-label="Open menu">
-                <Menu />
+              <Button variant="outline" size="icon" className="size-11 lg:hidden" aria-label="Open menu">
+                <Menu className="size-4" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[min(100%,20rem)] p-0">
-              <SheetHeader className="border-b border-border px-4 py-4">
+            <SheetContent side="right" className="w-[min(100%,20rem)] gap-0 p-0 pb-[env(safe-area-inset-bottom)]">
+              <SheetHeader className="border-b border-border px-4 py-4 pr-14">
                 <SheetTitle className="text-left">Menu</SheetTitle>
               </SheetHeader>
-              <div className="flex flex-col gap-5 overflow-y-auto px-3 py-4">
-                <SearchDialog items={searchItems} />
+              <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
+                <SearchDialog items={searchItems} variant="menu" />
                 <nav className="flex flex-col gap-5" aria-label="Mobile">
-                  <MobileGroup title="Product" items={[implementedNav.generator, ...convertLinks]} onNavigate={() => setOpen(false)} />
-                  <MobileGroup title="Reference" items={referenceLinks} onNavigate={() => setOpen(false)} />
-                  <MobileGroup title="Learn" items={learnLinks} onNavigate={() => setOpen(false)} />
+                  <MobileGroup title="Product" items={[implementedNav.generator, ...convertLinks]} pathname={pathname} onNavigate={() => setOpen(false)} />
+                  <MobileGroup title="Reference" items={referenceLinks} pathname={pathname} onNavigate={() => setOpen(false)} />
+                  <MobileGroup title="Learn" items={learnLinks} pathname={pathname} onNavigate={() => setOpen(false)} />
                 </nav>
-                <Button asChild className="w-full">
-                  <Link href="/#generator" onClick={() => setOpen(false)}>
-                    Open Generator →
-                  </Link>
-                </Button>
+                {showGeneratorCta ? (
+                  <Button asChild className="min-h-11 w-full">
+                    <Link href="/#generator" onClick={() => setOpen(false)}>
+                      Open Generator →
+                    </Link>
+                  </Button>
+                ) : null}
               </div>
             </SheetContent>
           </Sheet>
@@ -175,26 +177,34 @@ function NavMenu({
 function MobileGroup({
   title,
   items,
+  pathname,
   onNavigate,
 }: {
   title: string;
   items: NavItem[];
+  pathname: string;
   onNavigate: () => void;
 }) {
   return (
     <div>
       <p className="px-2 font-mono text-[11px] font-medium tracking-[0.12em] text-muted-foreground uppercase">{title}</p>
       <div className="mt-1 flex flex-col">
-        {items.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            className="rounded-md px-2 py-2.5 text-sm hover:bg-muted"
-          >
-            {item.label}
-          </Link>
-        ))}
+        {items.map((item) => {
+          const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={onNavigate}
+              className={cn(
+                "flex min-h-11 items-center rounded-md px-2 text-sm hover:bg-muted",
+                active && "bg-brand-soft font-medium text-brand-dark",
+              )}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

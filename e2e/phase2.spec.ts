@@ -9,14 +9,16 @@ test("contact page has no form", async ({ page }) => {
 
 test("csv converter reuses the generator", async ({ page }) => {
   await page.goto("/convert/csv-to-html-table");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
   await expect(page.getByTestId("converter-title")).toHaveText("CSV to HTML Table");
   await expect(page.getByTestId("generator")).toBeVisible();
   await page.getByTestId("import-data").click();
   await page.getByTestId("paste-data").fill("Name,Role\nAda,Engineer");
   await page.getByTestId("confirm-import").click();
-  await page.getByTestId("confirm-import").click();
   await expect(page.getByTestId("cell-0-0")).toContainText("Name");
-  await page.getByRole("tab", { name: "JSX" }).click();
+  await page.getByRole("button", { name: "More formats" }).click();
+  await page.getByRole("menuitem", { name: "JSX" }).click();
   await expect(page.getByTestId("code-output")).toContainText("className");
 });
 
@@ -26,7 +28,6 @@ test("markdown converter imports a pipe table", async ({ page }) => {
   await page.reload();
   await page.getByTestId("import-data").click();
   await page.getByTestId("paste-data").fill("| Product | Price |\n| --- | --- |\n| Apple | 2.99 |");
-  await page.getByTestId("confirm-import").click();
   await page.getByTestId("confirm-import").click();
   await expect(page.getByTestId("cell-0-0")).toContainText("Product");
   await expect(page.getByTestId("cell-1-0")).toContainText("Apple");

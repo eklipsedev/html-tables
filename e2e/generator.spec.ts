@@ -64,7 +64,6 @@ test.describe("generator", () => {
     await page.getByTestId("import-data").click();
     await page.getByTestId("paste-data").fill("Name,Role\nAda,Engineer\nAlan,Scientist");
     await page.getByTestId("confirm-import").click();
-    await page.getByTestId("confirm-import").click();
     await expect(page.getByTestId("cell-0-0")).toContainText("Name");
     await expect(page.getByTestId("cell-1-0")).toContainText("Ada");
   });
@@ -130,8 +129,15 @@ test("mobile layout remains usable", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.getByTestId("mode-edit")).toBeVisible();
+  await expect(page.getByTestId("mode-preview")).toBeVisible();
   await page.getByTestId("mode-style").click();
   await expect(page.getByTestId("style-sidebar")).toBeVisible();
+  await page.getByTestId("mode-preview").click();
+  await expect(page.getByTestId("table-canvas")).toBeVisible();
   await page.getByTestId("mode-code").click();
   await expect(page.getByTestId("code-panel")).toBeVisible();
+  const cell = page.getByTestId("cell-0-1");
+  await page.getByTestId("mode-edit").click();
+  const width = await cell.evaluate((node) => node.getBoundingClientRect().width);
+  expect(width).toBeGreaterThanOrEqual(110);
 });

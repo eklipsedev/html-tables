@@ -77,10 +77,10 @@ test.describe("HTML tag reference", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/tags/td");
     await page.evaluate(() => document.querySelectorAll("nextjs-portal").forEach((node) => node.remove()));
-    const browse = page.locator("details").filter({ hasText: "Browse HTML Tags" });
+    const browse = page.getByRole("button", { name: "Browse tags" });
     await expect(browse).toBeVisible();
-    await browse.locator("summary").click();
-    const footerLink = browse.locator('a[href="/tags/tfoot"]');
+    await browse.click();
+    const footerLink = page.getByRole("link", { name: "<tfoot>" });
     await footerLink.scrollIntoViewIfNeeded();
     await footerLink.click();
     await expect(page).toHaveURL(/\/tags\/tfoot/);

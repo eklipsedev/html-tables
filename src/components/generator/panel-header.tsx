@@ -5,11 +5,13 @@ export function GeneratorPanelHeader({
   title,
   icon,
   variant = "light",
+  hideOnMobile = false,
   children,
 }: {
   title: string;
   icon?: ReactNode;
   variant?: "light" | "dark";
+  hideOnMobile?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -17,6 +19,7 @@ export function GeneratorPanelHeader({
       className={cn(
         "flex min-h-[52px] flex-wrap items-center gap-2 px-4 py-2",
         variant === "dark" ? "border-b border-white/10" : "border-b border-border",
+        hideOnMobile && "hidden lg:flex",
       )}
     >
       {icon ? <span className="text-muted-foreground">{icon}</span> : null}

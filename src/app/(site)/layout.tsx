@@ -15,7 +15,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         Skip to content
       </a>
       <SiteHeader searchItems={buildSearchIndex(articles)} />
-      <div id="main-content" className="flex flex-1 flex-col">
+      <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
         {children}
       </div>
       <SiteFooter />

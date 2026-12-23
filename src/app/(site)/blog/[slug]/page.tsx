@@ -10,6 +10,7 @@ import { portableHeadings } from "@/components/article/portable-text";
 import { ArticleCard } from "@/components/content/article-card";
 import { EditorialLayout } from "@/components/content/editorial-layout";
 import { Breadcrumbs } from "@/components/docs/breadcrumbs";
+import { MobileDocNavSlot } from "@/components/docs/mobile-doc-nav";
 import { HomeCta } from "@/components/home/home-cta";
 import { JsonLd } from "@/components/seo/json-ld";
 import { adjacentArticles, relatedArticles } from "@/lib/content/article-relations";
@@ -102,7 +103,7 @@ export default async function ArticlePage({
             ]}
           />
           <p className="eyebrow mt-5">{articleEyebrow(article)}</p>
-          <h1 className="mt-2 text-[32px] leading-[1.2] font-bold tracking-[-0.03em] text-foreground md:text-[42px]">
+          <h1 className="mt-2 text-[28px] leading-[1.2] font-bold tracking-[-0.03em] text-foreground sm:text-[32px] md:text-[42px]">
             {article.title}
           </h1>
           <p className="mt-3 max-w-[72ch] text-[17px] leading-7 text-muted-foreground md:text-[18px]">{article.description}</p>
@@ -114,6 +115,7 @@ export default async function ArticlePage({
             minutes={minutes}
             path={currentHref}
           />
+          <MobileDocNavSlot />
           <ArticleBody blocks={article.body} article={article} />
           <AuthorBio article={article} />
           <ArticlePager previous={previous} next={next} />

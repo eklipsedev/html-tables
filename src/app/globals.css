@@ -107,7 +107,7 @@
   }
 
   body {
-    @apply overflow-x-clip bg-background text-foreground antialiased;
+    @apply bg-background text-foreground antialiased;
   }
 
   :focus-visible {
@@ -228,6 +228,7 @@
   font-size: 16.5px;
   line-height: 1.75;
   color: var(--secondary-foreground);
+  overflow-wrap: anywhere;
 }
 
 .article-prose > :first-child {
@@ -374,17 +375,19 @@
 @media (max-width: 640px) {
   .docs-code .shiki,
   .code-block .shiki {
-    padding: 16px;
+    padding: 14px 16px;
     font-size: 13px;
+    line-height: 1.65;
   }
 
   .article-prose {
-    font-size: 16px;
+    font-size: 16.5px;
+    line-height: 1.7;
   }
 
   .article-prose h2 {
     font-size: 24px;
-    margin-top: 36px;
+    margin-top: 32px;
   }
 
   .article-prose h3 {
@@ -471,25 +474,53 @@ html[data-focus-mode] [data-site-chrome] {
     linear-gradient(to right, rgb(24 24 27 / 0.035) 1px, transparent 1px),
     linear-gradient(to bottom, rgb(24 24 27 / 0.035) 1px, transparent 1px);
   background-size: 24px 24px;
-  padding: 10px;
+  padding: 8px;
 }
 
 .table-editor-surface {
   width: 100%;
+  min-width: 0;
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
-  padding: 12px;
+  padding: 8px;
   box-shadow: 0 2px 6px rgb(0 0 0 / 3%);
+}
+
+.table-editor-scroll {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .generator-preview:not(.preview-mode) .table-editor-scroll {
+    overflow: visible;
+  }
+}
+
+.generator-preview.preview-mode .table-editor-scroll {
+  overflow-x: auto;
+}
+
+.generator-preview.preview-mode .table-editor-scroll table {
+  min-width: 0;
+}
+
+.table-overflow-fade {
+  pointer-events: none;
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 2rem;
+  background: linear-gradient(to left, rgb(255 255 255 / 0.95), transparent);
 }
 
 @container editor (min-width: 420px) {
   .editor-canvas-grid {
-    padding: 14px;
+    padding: 12px;
   }
 
   .table-editor-surface {
-    padding: 16px;
+    padding: 12px;
   }
 }
 
@@ -500,6 +531,53 @@ html[data-focus-mode] [data-site-chrome] {
 
   .table-editor-surface {
     padding: 24px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .generator-preview:not(.preview-mode) .table-editor-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .generator-preview:not(.preview-mode) .table-editor-scroll > div {
+    overflow: visible;
+  }
+
+  .generator-preview:not(.preview-mode) .table-editor-scroll table {
+    width: max-content !important;
+    min-width: 100%;
+    max-width: none !important;
+    table-layout: auto !important;
+  }
+
+  .generator-preview:not(.preview-mode) .table-editor-scroll th,
+  .generator-preview:not(.preview-mode) .table-editor-scroll td {
+    min-width: 7.5rem;
+    height: 2.75rem;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: normal;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  .generator-preview:not(.preview-mode) .table-editor-scroll [contenteditable] {
+    min-height: 1.25rem;
+    font-size: 16px;
+    line-height: 1.35;
+    outline: none;
+  }
+
+  .editor-canvas-grid {
+    background-image:
+      linear-gradient(to right, rgb(24 24 27 / 0.02) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(24 24 27 / 0.02) 1px, transparent 1px);
+    background-size: 20px 20px;
   }
 }
 
@@ -578,7 +656,19 @@ html[data-focus-mode] [data-site-chrome] {
   .site-wrap,
   .editorial-wrap,
   .docs-wrap {
-    padding-inline: 20px;
+    padding-inline: 16px;
+  }
+
+  .home-section {
+    padding-block: 48px;
+  }
+}
+
+@media (max-width: 360px) {
+  .site-wrap,
+  .editorial-wrap,
+  .docs-wrap {
+    padding-inline: 12px;
   }
 }
 

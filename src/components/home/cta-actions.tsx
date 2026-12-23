@@ -25,11 +25,11 @@ export function CtaActions({
 
   if (!onHome) {
     return (
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <Button asChild className="h-11 px-5 bg-white text-foreground hover:bg-zinc-100">
+      <div className="mt-5 flex flex-col gap-3 min-[360px]:flex-row min-[360px]:flex-wrap min-[360px]:items-center">
+        <Button asChild className="h-12 min-h-12 w-full px-5 whitespace-nowrap bg-white text-foreground hover:bg-zinc-100 min-[360px]:h-11 min-[360px]:min-h-11 min-[360px]:w-auto">
           <Link href={primaryHref}>{/[→↑]$/.test(primaryLabel) ? primaryLabel : `${primaryLabel} →`}</Link>
         </Button>
-        <Button asChild variant="outline" className="h-11 border-white/40 bg-transparent px-5 text-white hover:bg-white/10 hover:text-white">
+        <Button asChild variant="outline" className="h-12 min-h-12 w-full border-white/40 bg-transparent px-5 whitespace-nowrap text-white hover:bg-white/10 hover:text-white min-[360px]:h-11 min-[360px]:min-h-11 min-[360px]:w-auto">
           <Link href={secondaryHref}>{secondaryLabel}</Link>
         </Button>
       </div>
@@ -37,9 +37,9 @@ export function CtaActions({
   }
 
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-3">
+    <div className="mt-5 flex flex-col gap-3 min-[360px]:flex-row min-[360px]:flex-wrap min-[360px]:items-center">
       <Button
-        className="h-11 px-5 bg-white text-foreground hover:bg-zinc-100"
+        className="h-12 min-h-12 w-full px-5 whitespace-nowrap bg-white text-foreground hover:bg-zinc-100 min-[360px]:h-11 min-[360px]:min-h-11 min-[360px]:w-auto"
         onClick={() => {
           if (!primaryIsGenerator) {
             window.location.href = primaryHref;
@@ -53,7 +53,7 @@ export function CtaActions({
       </Button>
       <Button
         variant="outline"
-        className="h-11 border-white/40 bg-transparent px-5 text-white hover:bg-white/10 hover:text-white"
+        className="h-12 min-h-12 w-full border-white/40 bg-transparent px-5 whitespace-nowrap text-white hover:bg-white/10 hover:text-white min-[360px]:h-11 min-[360px]:min-h-11 min-[360px]:w-auto"
         onClick={() => {
           if (!secondaryIsCsv) {
             window.location.href = secondaryHref;

@@ -40,9 +40,12 @@ export function TagsIntroArt({ className }: { className?: string }) {
 }
 
 export function SpreadsheetHeroGrid({ className }: { className?: string }) {
+  const gridMask =
+    "linear-gradient(90deg, transparent, rgb(0 0 0 / 0.55) 18%, rgb(0 0 0 / 0.7) 70%, transparent 100%), linear-gradient(180deg, rgb(0 0 0 / 0.9) 0%, rgb(0 0 0 / 0.8) 48%, rgb(0 0 0 / 0.28) 78%, transparent 100%)";
+
   return (
     <div
-      className={cn("pointer-events-none absolute top-0 right-0 bottom-10 w-[min(42%,28rem)] overflow-hidden", className)}
+      className={cn("pointer-events-none absolute top-6 right-0 bottom-0 w-[min(38%,28rem)] overflow-hidden md:top-8", className)}
       aria-hidden="true"
     >
       <div
@@ -51,16 +54,19 @@ export function SpreadsheetHeroGrid({ className }: { className?: string }) {
           backgroundImage:
             "linear-gradient(to right, rgb(226 228 233 / 0.85) 1px, transparent 1px), linear-gradient(to bottom, rgb(226 228 233 / 0.85) 1px, transparent 1px)",
           backgroundSize: "32px 28px",
-          maskImage: "linear-gradient(90deg, transparent, rgb(0 0 0 / 0.55) 18%, rgb(0 0 0 / 0.7) 70%, transparent 100%)",
+          maskImage: gridMask,
+          WebkitMaskImage: gridMask,
+          maskComposite: "intersect",
+          WebkitMaskComposite: "source-in",
         }}
       />
-      <div className="absolute top-[16%] left-[22%] h-[26px] w-[56px] rounded-[2px] border border-brand bg-brand/10">
+      <div className="absolute top-[28%] left-[28%] h-[26px] w-[56px] rounded-[2px] border border-brand bg-brand/10">
         <span className="absolute -right-[3px] -bottom-[3px] size-1.5 bg-brand" />
       </div>
-      <div className="absolute top-[20%] left-[44%] h-[48px] w-[88px] rounded-[2px] border border-brand bg-brand/[0.07]">
+      <div className="absolute top-[34%] left-[50%] h-[48px] w-[88px] rounded-[2px] border border-brand bg-brand/[0.07]">
         <span className="absolute -right-[3px] -bottom-[3px] size-1.5 bg-brand" />
       </div>
-      <div className="absolute top-[10%] right-[16%] h-[26px] w-[32px] rounded-[2px] border border-brand/80 bg-white/40">
+      <div className="absolute top-[18%] right-[12%] h-[26px] w-[32px] rounded-[2px] border border-brand/80 bg-white/40">
         <span className="absolute -right-[3px] -bottom-[3px] size-1.5 bg-brand" />
       </div>
     </div>
@@ -342,11 +348,37 @@ export function ArticleThumb({
 }
 
 export function FooterGridWatermark({ className }: { className?: string }) {
+  const gridMask =
+    "linear-gradient(to top, transparent 0, transparent 22px, rgb(0 0 0 / 0.35) 36px, rgb(0 0 0 / 0.95) 58px, rgb(0 0 0 / 0.95) 78%, transparent 100%), linear-gradient(to left, rgb(0 0 0 / 0.95) 0%, rgb(0 0 0 / 0.85) 28%, rgb(0 0 0 / 0.22) 52%, transparent 72%)";
+
   return (
     <div
-      className={cn("pointer-events-none absolute right-0 bottom-0 h-48 w-64 opacity-20 spreadsheet-grid", className)}
+      className={cn(
+        "pointer-events-none absolute right-[-64px] bottom-0 hidden overflow-hidden lg:block",
+        "h-[156px] w-[340px]",
+        className,
+      )}
       aria-hidden="true"
-    />
+    >
+      <div
+        className="absolute inset-0 opacity-[0.28] lg:opacity-[0.32]"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgb(226 228 233 / 0.55) 1px, transparent 1px), linear-gradient(to bottom, rgb(226 228 233 / 0.55) 1px, transparent 1px)",
+          backgroundSize: "22px 22px",
+          maskImage: gridMask,
+          WebkitMaskImage: gridMask,
+          maskComposite: "intersect",
+          WebkitMaskComposite: "source-in",
+        }}
+      />
+      <div className="absolute right-[88px] bottom-[50px] h-10 w-[4.75rem] rounded-[2px] border border-brand/50 bg-brand/[0.1]">
+        <span className="absolute -top-[3px] -left-[3px] size-1.5 bg-brand/80" />
+        <span className="absolute -top-[3px] -right-[3px] size-1.5 bg-brand/80" />
+        <span className="absolute -bottom-[3px] -left-[3px] size-1.5 bg-brand/80" />
+        <span className="absolute -right-[3px] -bottom-[3px] size-1.5 bg-brand/80" />
+      </div>
+    </div>
   );
 }
 

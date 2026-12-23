@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
+import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -22,6 +23,7 @@ export function ImportDialog() {
   const open = useGeneratorStore((state) => state.importOpen);
   const setOpen = useGeneratorStore((state) => state.setImportOpen);
   const importGrid = useGeneratorStore((state) => state.importGrid);
+  const table = useGeneratorStore((state) => state.table);
   const pathname = usePathname();
   const converterSlug = pathname.startsWith("/convert/") ? pathname.slice("/convert/".length) : "";
   const converter = getConverter(converterSlug);
@@ -31,6 +33,7 @@ export function ImportDialog() {
   const [useFilenameCaption, setUseFilenameCaption] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [confirmReplace, setConfirmReplace] = useState(false);
+  const needsReplaceConfirm = table.sourceKind !== "sample" && table.sourceKind !== "blank";
 
   const preview = useMemo(() => {
     if (!text.trim()) return null;
@@ -67,7 +70,7 @@ export function ImportDialog() {
       setError(parsed.ok ? "Paste table data or upload a CSV, JSON, or Markdown file." : parsed.error);
       return;
     }
-    if (!confirmReplace) {
+    if (needsReplaceConfirm && !confirmReplace) {
       setConfirmReplace(true);
       return;
     }
@@ -89,7 +92,10 @@ export function ImportDialog() {
         if (!next) reset();
       }}
     >
-      <DialogContent className="max-w-2xl" data-testid="import-dialog">
+      <DialogContent
+        className="max-h-[min(90dvh,40rem)] max-w-2xl overflow-y-auto max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:right-0 max-sm:max-h-[90dvh] max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-xl max-sm:p-4 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
+        data-testid="import-dialog"
+      >
         <DialogHeader>
           <DialogTitle>{importLabel}</DialogTitle>
           <DialogDescription>
@@ -99,7 +105,7 @@ export function ImportDialog() {
           </DialogDescription>
         </DialogHeader>
         <div
-          className="rounded-md border border-dashed border-border bg-muted/40 p-4 text-sm"
+          className="rounded-lg border border-dashed border-border bg-muted/40 p-4 text-sm"
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => {
             event.preventDefault();
@@ -107,21 +113,28 @@ export function ImportDialog() {
             if (file) void onFile(file);
           }}
         >
-          <Label htmlFor="csv-file">Upload CSV, JSON, or Markdown</Label>
-          <input
-            id="csv-file"
-            data-testid="csv-file"
-            type="file"
-            accept=".csv,.json,.md,.txt,text/csv,application/json,text/markdown,text/plain"
-            className="mt-2 block w-full text-sm"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) void onFile(file);
-            }}
-          />
-          <p className="mt-2 text-muted-foreground">
-            Native Excel .xlsx files are not imported. Save as CSV or paste cells instead.
-          </p>
+          <div className="flex items-start gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-brand-soft text-brand-dark">
+              <Upload className="size-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <Label htmlFor="csv-file">Upload a file</Label>
+              <input
+                id="csv-file"
+                data-testid="csv-file"
+                type="file"
+                accept=".csv,.json,.md,.txt,text/csv,application/json,text/markdown,text/plain"
+                className="mt-2 block w-full min-w-0 text-sm"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) void onFile(file);
+                }}
+              />
+              <p className="mt-2 text-muted-foreground">
+                CSV, JSON, Markdown, or text. Native Excel .xlsx files are not imported — save as CSV or paste cells instead.
+              </p>
+            </div>
+          </div>
         </div>
         <div className="space-y-2">
           <Label htmlFor="paste-data">Paste {converter?.importFormat ?? "table"} data</Label>
@@ -130,19 +143,20 @@ export function ImportDialog() {
             data-testid="paste-data"
             value={text}
             onChange={(event) => setText(event.target.value)}
-            rows={6}
+            rows={8}
+            className="min-h-32 text-base md:text-sm"
             placeholder={converter?.placeholder ?? converters[0]?.placeholder}
           />
         </div>
         <div className="flex flex-col gap-2">
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-sm">
             <Checkbox
               checked={firstRowIsHeader}
               onCheckedChange={(value) => setFirstRowIsHeader(value === true)}
             />
             First row contains headers
           </label>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-sm">
             <Checkbox
               checked={useFilenameCaption}
               onCheckedChange={(value) => setUseFilenameCaption(value === true)}
@@ -152,12 +166,12 @@ export function ImportDialog() {
         </div>
         {preview ? (
           <div className="max-h-40 overflow-auto rounded-md border border-border">
-            <table className="w-full text-left text-xs">
+            <table className="w-max min-w-full text-left text-xs">
               <tbody>
                 {preview.slice(0, 6).map((row, rowIndex) => (
                   <tr key={rowIndex} className="border-b border-border">
                     {row.map((cell, cellIndex) => (
-                      <td key={cellIndex} className="px-2 py-1">
+                      <td key={cellIndex} className="whitespace-nowrap px-2 py-1">
                         {cell}
                       </td>
                     ))}
@@ -171,11 +185,11 @@ export function ImportDialog() {
         {confirmReplace ? (
           <p className="text-sm text-foreground">This will replace the current table. Continue?</p>
         ) : null}
-        <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>
+        <DialogFooter className="sticky bottom-0">
+          <Button variant="outline" className="min-h-11 sm:min-h-8" onClick={() => setOpen(false)}>
             Cancel
           </Button>
-          <Button onClick={applyImport} data-testid="confirm-import">
+          <Button className="min-h-11 sm:min-h-8" onClick={applyImport} data-testid="confirm-import">
             {confirmReplace ? "Replace table" : preview ? confirmLabel : "Import table"}
           </Button>
         </DialogFooter>
