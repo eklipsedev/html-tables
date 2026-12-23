@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { Shield } from "lucide-react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -32,6 +32,7 @@ import { TableEditor } from "./table-editor";
 import { GeneratorToolbar } from "./toolbar";
 
 export function GeneratorApp() {
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const hydrate = useGeneratorStore((state) => state.hydrate);
   const hydrated = useGeneratorStore((state) => state.hydrated);
@@ -178,6 +179,22 @@ export function GeneratorApp() {
       className={`flex scroll-mt-20 flex-col gap-3 outline-none ${focusMode ? "h-dvh min-h-0 py-2" : "min-h-[70vh]"}`}
       data-testid="generator"
     >
+      {hydrated && table.sourceKind === "restored" && pathname.startsWith("/convert") ? (
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm"
+          data-testid="restored-workspace"
+        >
+          <p>Your current table has been restored from this browser.</p>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={() => useGeneratorStore.getState().newTable()}>
+              Start fresh
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setImportOpen(true)}>
+              Import new data
+            </Button>
+          </div>
+        </div>
+      ) : null}
       <GeneratorToolbar />
       <div className="flex gap-1 lg:hidden" role="tablist" aria-label="Generator modes">
         {(["edit", "style", "code"] as const).map((mode) => (

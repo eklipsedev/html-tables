@@ -106,6 +106,8 @@ const components: PortableTextComponents = {
   },
   marks: {
     code: ({ children }) => <code className="inline-code">{children}</code>,
+    underline: ({ children }) => <u>{children}</u>,
+    "strike-through": ({ children }) => <s>{children}</s>,
     link: ({ children, value }) => {
       const href = hrefFromMark(value);
       const external = href.startsWith("http");
@@ -161,6 +163,37 @@ const components: PortableTextComponents = {
         {typeof value.explanation === "string" ? value.explanation : null}
       </EditorialCallout>
     ),
+    comparisonTable: ({ value }) => {
+      const config = isRecord(value.config) ? value.config : value;
+      const rows = Array.isArray(config.rows) ? config.rows : [];
+      if (!rows.length) return null;
+      return (
+        <div className="table_component" role="region" tabIndex={0}>
+          <table>
+            {typeof config.caption === "string" && config.caption ? <caption>{config.caption}</caption> : null}
+            <tbody>
+              {rows.map((row, rowIndex) => {
+                const record = isRecord(row) ? row : {};
+                const cells = Array.isArray(record.cells) ? record.cells : [];
+                const Tag = record.kind === "header" ? "th" : "td";
+                return (
+                  <tr key={rowIndex}>
+                    {cells.map((cell, cellIndex) => {
+                      const item = isRecord(cell) ? cell : {};
+                      return (
+                        <Tag key={cellIndex} scope={Tag === "th" ? "col" : undefined}>
+                          {typeof item.text === "string" ? item.text : ""}
+                        </Tag>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      );
+    },
     imageWithAlt: ({ value }) => {
       const url = typeof value.url === "string" ? value.url : "";
       if (!url) return null;

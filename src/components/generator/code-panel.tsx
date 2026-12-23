@@ -43,6 +43,7 @@ const MORE_TABS = [
   { value: "jsx", label: "JSX", language: "jsx" },
   { value: "markdown", label: "Markdown", language: "markdown" },
   { value: "json", label: "JSON", language: "json" },
+  { value: "csv", label: "CSV", language: "plaintext" },
 ] as const;
 
 function CodeView({ code, language, testId }: { code: string; language: string; testId?: string }) {
@@ -86,7 +87,9 @@ export function CodePanel() {
             ? output.markdown
             : tab === "json"
               ? output.json
-              : output.combined;
+              : tab === "csv"
+                ? output.csv
+                : output.combined;
 
   const language =
     [...PRIMARY_TABS, ...MORE_TABS].find((item) => item.value === tab)?.language ?? "html";

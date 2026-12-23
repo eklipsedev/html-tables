@@ -11,8 +11,29 @@ export const htmlAttributes: ReferenceDoc[] = [
     description: "rowspan makes a td or th cell span multiple rows.",
     body: [
       { type: "paragraph", text: "Set rowspan to the number of rows the cell should cover. Later rows in that span omit the covered cell. Use it for grouped labels, not as a layout hack." },
+      { type: "paragraph", text: "Syntax for a single cell looks like this:" },
       { type: "code", language: "html", code: `<td rowspan="2">Ada</td>` },
+      { type: "paragraph", text: "The same attribute is easier to judge in a complete table. The name cell covers two rows, so the second row contains only the remaining cells." },
+      { type: "code", language: "html", filename: "rowspan.html", code: `<table>
+  <caption>Team roster</caption>
+  <thead>
+    <tr>
+      <th scope="col">Name</th>
+      <th scope="col">Role</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="2">Ada</td>
+      <td>Engineer</td>
+    </tr>
+    <tr>
+      <td>Maintainer</td>
+    </tr>
+  </tbody>
+</table>` },
       { type: "paragraph", text: "colspan spans columns. rowspan spans rows. Combining both is valid, but keep the grid easy to follow." },
+      { type: "callout", tone: "note", text: "The HTML Tables generator can copy tables that already contain rowspan, but it does not yet provide a merged-cell editor. Write or paste rowspan in HTML if you need spanning cells." },
     ],
   },
   {
@@ -22,6 +43,22 @@ export const htmlAttributes: ReferenceDoc[] = [
     body: [
       { type: "paragraph", text: "Set colspan to the number of columns the cell should cover. The rest of the row should contain fewer cells so the total still matches the table width." },
       { type: "code", language: "html", code: `<th colspan="2">Contact</th>` },
+      { type: "paragraph", text: "In a complete table, a header can span two columns while the next row returns to one cell per column." },
+      { type: "code", language: "html", filename: "colspan.html", code: `<table>
+  <caption>Contact details</caption>
+  <thead>
+    <tr>
+      <th scope="col" colspan="2">Contact</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Email</th>
+      <td>ada@example.com</td>
+    </tr>
+  </tbody>
+</table>` },
+      { type: "callout", tone: "note", text: "The generator does not currently include a visual control for creating colspan cells. Export still preserves spans that already exist in the table model." },
     ],
   },
 ];
@@ -157,14 +194,51 @@ export const faqs: FaqDoc[] = [
   },
 ];
 
+const CSV_PLACEHOLDER = `Product,Price,Stock
+Keyboard,129.00,24
+Mouse,59.00,48`;
+
+const SPREADSHEET_PLACEHOLDER = `SKU	Name	Price
+001	A & B	$2
+002	C < D	$3`;
+
+const JSON_PLACEHOLDER = `[
+  {
+    "product": "Keyboard",
+    "price": 129,
+    "stock": 24
+  }
+]`;
+
+const MARKDOWN_PLACEHOLDER = `| Product | Price |
+| --- | --- |
+| Keyboard | $129 |
+| Mouse | $59 |`;
+
+const SAMPLE_HTML = `<table>
+  <thead>
+    <tr>
+      <th scope="col">Product</th>
+      <th scope="col">Price</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Keyboard</td>
+      <td>$129</td>
+    </tr>
+  </tbody>
+</table>`;
+
 export const converters: ConverterDoc[] = [
   {
     slug: "csv-to-html-table",
     title: "CSV to HTML Table",
     description: "Upload a CSV or paste spreadsheet data and export a semantic HTML table.",
-    intro: "Import a CSV in the browser. Nothing is uploaded to a server. The first row can become the header, and the filename can become the caption.",
+    intro:
+      "Turn a CSV file into a semantic HTML table in your browser. Quoted commas, empty cells, and the first header row are preserved. Nothing is uploaded to a server.",
     steps: [
-      "Open Import and upload a CSV, or paste comma-separated text.",
+      "Open Import and choose Upload CSV, or paste comma-separated text.",
       "Confirm the preview, then replace the current table.",
       "Adjust styles, copy the HTML and CSS, and paste them into your site.",
     ],
@@ -172,27 +246,57 @@ export const converters: ConverterDoc[] = [
       "Quoted commas and line breaks are parsed correctly.",
       "Files stay on your device. The limit is 1 MB, 500 rows, and 50 columns.",
     ],
+    importLabel: "Upload CSV",
+    importFormat: "csv",
+    placeholder: CSV_PLACEHOLDER,
+    exampleInput: CSV_PLACEHOLDER,
+    exampleHtml: SAMPLE_HTML,
+    limitations: [
+      "Native spreadsheet formatting such as Excel colors is not imported.",
+      "Files larger than 1 MB, 500 rows, or 50 columns are rejected.",
+    ],
+    troubleshooting: [
+      "If columns look shifted, confirm quoted commas use standard CSV quoting.",
+      "If the first row is data, turn off First row contains headers before importing.",
+    ],
+    relatedSlugs: ["excel-to-html-table", "json-to-html-table"],
   },
   {
     slug: "excel-to-html-table",
     title: "Excel to HTML Table",
     description: "Convert Excel data to an HTML table by pasting cells or importing a CSV.",
-    intro: "Copy a range from Excel and paste it into the table, or export the sheet as CSV and import that file. Native .xlsx upload is not part of this build.",
+    intro:
+      "Copy cells directly from Excel and paste them into the editor, or save your spreadsheet as a CSV file to import it. Native .xlsx files are not uploaded or parsed.",
     steps: [
       "In Excel, select the cells and copy them, or save the sheet as CSV.",
-      "Paste into the generator, or import the CSV file.",
+      "Paste into the first cell of the generator, or open Import and choose a CSV file.",
       "Style the table and copy the exported code.",
     ],
     notes: [
-      "Pasting preserves the rectangular selection, including empty cells.",
+      "Pasting preserves the rectangular selection, including empty cells and leading zeros.",
       "CSV export from Excel drops bold, italic, and links. Reapply formatting in the generator if needed.",
     ],
+    importLabel: "Paste Excel data",
+    importFormat: "spreadsheet",
+    placeholder: SPREADSHEET_PLACEHOLDER,
+    exampleInput: SPREADSHEET_PLACEHOLDER,
+    exampleHtml: SAMPLE_HTML,
+    limitations: [
+      "This tool does not read .xlsx workbooks, charts, or merged Excel regions.",
+      "Formulas are imported as the displayed values you copied, not as Excel formulas.",
+    ],
+    troubleshooting: [
+      "If extra sample rows remain, start from the first cell of an untouched example table so a full paste can replace it.",
+      "If numbers lost leading zeros, paste the cells instead of retyping them.",
+    ],
+    relatedSlugs: ["csv-to-html-table", "google-sheets-to-html-table"],
   },
   {
     slug: "google-sheets-to-html-table",
     title: "Google Sheets to HTML Table",
     description: "Turn a Google Sheets range into an HTML table by pasting or importing CSV.",
-    intro: "Copy cells from Google Sheets and paste them into the generator, or download the sheet as CSV. The conversion happens in your browser.",
+    intro:
+      "Copy a range in Google Sheets and paste it into the generator, or download the sheet as CSV and import that file. Conversion happens in your browser.",
     steps: [
       "Select the range in Google Sheets and copy it, or use File → Download → CSV.",
       "Paste into the table, or import the CSV.",
@@ -202,30 +306,72 @@ export const converters: ConverterDoc[] = [
       "Pasting is usually faster than downloading a file.",
       "Shared sheet formatting does not come across. Reapply emphasis in the editor if you need it.",
     ],
+    importLabel: "Paste spreadsheet data",
+    importFormat: "spreadsheet",
+    placeholder: SPREADSHEET_PLACEHOLDER,
+    exampleInput: SPREADSHEET_PLACEHOLDER,
+    exampleHtml: SAMPLE_HTML,
+    limitations: [
+      "The generator does not request clipboard access until you paste.",
+      "Google Sheets theme colors and notes are not imported.",
+    ],
+    troubleshooting: [
+      "If paste inserts one cell of tab-separated text, click a table cell first, then paste.",
+      "If the sheet is very large, copy a smaller range or export CSV and import that file.",
+    ],
+    relatedSlugs: ["excel-to-html-table", "csv-to-html-table"],
   },
   {
     slug: "markdown-to-html-table",
     title: "Markdown to HTML Table",
     description: "Paste a Markdown table and convert it into HTML.",
-    intro: "Paste a pipe table into Import. The header row and separator line are detected automatically.",
+    intro: "Paste a GitHub-style pipe table into Import. The header row and alignment separator are detected automatically.",
     steps: [
       "Copy a Markdown table, including the header and --- separator.",
-      "Open Import and paste the Markdown.",
+      "Open Import Markdown and paste the table.",
       "Confirm the preview and export HTML.",
     ],
     notes: ["Escaped pipes inside cells are supported when they are written as \\|."],
+    importLabel: "Import Markdown",
+    importFormat: "markdown",
+    placeholder: MARKDOWN_PLACEHOLDER,
+    exampleInput: MARKDOWN_PLACEHOLDER,
+    exampleHtml: SAMPLE_HTML,
+    limitations: [
+      "Only pipe tables are supported. HTML tables inside Markdown are not parsed as Markdown.",
+      "Alignment colons are accepted but exported HTML uses the generator’s alignment settings.",
+    ],
+    troubleshooting: [
+      "If import fails, include the header separator row made of dashes.",
+      "Use \\| when a cell needs a literal pipe character.",
+    ],
+    relatedSlugs: ["csv-to-html-table", "json-to-html-table"],
   },
   {
     slug: "json-to-html-table",
     title: "JSON to HTML Table",
     description: "Convert JSON rows or objects into an HTML table.",
-    intro: "Paste JSON as an array of arrays, an array of objects, or an object with columns and rows.",
+    intro: "Paste JSON as an array of objects, an array of arrays, or an object with columns and rows. Nested values are stringified.",
     steps: [
       "Copy JSON that represents rows of data.",
-      "Open Import and paste the JSON.",
+      "Open Import JSON and paste the document.",
       "Confirm the preview and export HTML.",
     ],
     notes: ["Object keys become header cells when the JSON is an array of objects."],
+    importLabel: "Import JSON",
+    importFormat: "json",
+    placeholder: JSON_PLACEHOLDER,
+    exampleInput: JSON_PLACEHOLDER,
+    exampleHtml: SAMPLE_HTML,
+    limitations: [
+      "Deeply nested objects are flattened to JSON text in a cell.",
+      "Invalid JSON is rejected and does not replace the current table.",
+    ],
+    troubleshooting: [
+      "If parsing fails, check for trailing commas and single-quoted keys.",
+      "An empty array is rejected because it does not contain table rows.",
+    ],
+    relatedSlugs: ["csv-to-html-table", "markdown-to-html-table"],
   },
 ];
 

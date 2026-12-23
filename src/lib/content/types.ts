@@ -122,6 +122,8 @@ export type FaqDoc = {
   body: ArticleBlock[];
 };
 
+export type ConverterImportFormat = "csv" | "spreadsheet" | "json" | "markdown";
+
 export type ConverterDoc = {
   slug: string;
   title: string;
@@ -129,4 +131,12 @@ export type ConverterDoc = {
   intro: string;
   steps: string[];
   notes: string[];
+  importLabel: string;
+  importFormat: ConverterImportFormat;
+  placeholder: string;
+  exampleInput: string;
+  exampleHtml: string;
+  limitations: string[];
+  troubleshooting: string[];
+  relatedSlugs: string[];
 };

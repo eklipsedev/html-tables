@@ -10,6 +10,12 @@ export const siteSettings = defineType({
     defineField({ name: "title", type: "string", initialValue: "HTML Tables" }),
     defineField({ name: "tagline", type: "string" }),
     defineField({ name: "description", type: "text", rows: 3 }),
+    defineField({
+      name: "contactEmail",
+      type: "string",
+      title: "Public contact email",
+      description: "Optional published address for the contact page. Leave empty until a real inbox exists.",
+    }),
     seoField,
   ],
 });

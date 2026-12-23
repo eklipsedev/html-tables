@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -13,13 +14,17 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { parseImportedText } from "@/lib/table-engine";
+import { converters, getConverter } from "@/lib/content/reference";
+import { DEFAULT_IMPORT_LIMITS, parseImportedText } from "@/lib/table-engine";
 import { useGeneratorStore } from "@/stores/generator-store";
 
 export function ImportDialog() {
   const open = useGeneratorStore((state) => state.importOpen);
   const setOpen = useGeneratorStore((state) => state.setImportOpen);
   const importGrid = useGeneratorStore((state) => state.importGrid);
+  const pathname = usePathname();
+  const converterSlug = pathname.startsWith("/convert/") ? pathname.slice("/convert/".length) : "";
+  const converter = getConverter(converterSlug);
   const [text, setText] = useState("");
   const [filename, setFilename] = useState<string | null>(null);
   const [firstRowIsHeader, setFirstRowIsHeader] = useState(true);
@@ -41,8 +46,13 @@ export function ImportDialog() {
   }
 
   async function onFile(file: File) {
-    if (file.size > 1_000_000) {
-      setError("CSV files must be 1 MB or smaller.");
+    const allowed = /(\.csv|\.json|\.md|\.txt)$/i.test(file.name);
+    if (!allowed) {
+      setError("Unsupported file format. Use CSV, JSON, Markdown, or a text file.");
+      return;
+    }
+    if (file.size > DEFAULT_IMPORT_LIMITS.maxFileBytes) {
+      setError(`Files must be ${Math.round(DEFAULT_IMPORT_LIMITS.maxFileBytes / 1_000_000)} MB or smaller.`);
       return;
     }
     const contents = await file.text();
@@ -66,6 +76,11 @@ export function ImportDialog() {
     reset();
   }
 
+  const importLabel = converter?.importLabel ?? "Import data";
+  const confirmLabel = preview
+    ? `Import ${preview.length} rows × ${preview[0]?.length ?? 0} columns`
+    : "Import table";
+
   return (
     <Dialog
       open={open}
@@ -76,10 +91,11 @@ export function ImportDialog() {
     >
       <DialogContent className="max-w-2xl" data-testid="import-dialog">
         <DialogHeader>
-          <DialogTitle>Import data</DialogTitle>
+          <DialogTitle>{importLabel}</DialogTitle>
           <DialogDescription>
             CSV, spreadsheet, Markdown, and JSON data are parsed in your browser. Nothing is uploaded
-            to a server.
+            to a server. Limit: {Math.round(DEFAULT_IMPORT_LIMITS.maxFileBytes / 1_000_000)} MB,{" "}
+            {DEFAULT_IMPORT_LIMITS.maxRows} rows, {DEFAULT_IMPORT_LIMITS.maxColumns} columns.
           </DialogDescription>
         </DialogHeader>
         <div
@@ -104,18 +120,18 @@ export function ImportDialog() {
             }}
           />
           <p className="mt-2 text-muted-foreground">
-            Or drag and drop a CSV, JSON, or Markdown file here. Limit: 1 MB, 500 rows, 50 columns.
+            Native Excel .xlsx files are not imported. Save as CSV or paste cells instead.
           </p>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="paste-data">Paste spreadsheet, CSV, Markdown, or JSON data</Label>
+          <Label htmlFor="paste-data">Paste {converter?.importFormat ?? "table"} data</Label>
           <Textarea
             id="paste-data"
             data-testid="paste-data"
             value={text}
             onChange={(event) => setText(event.target.value)}
             rows={6}
-            placeholder={"Product,Price,Stock\nApple,2.99,12"}
+            placeholder={converter?.placeholder ?? converters[0]?.placeholder}
           />
         </div>
         <div className="flex flex-col gap-2">
@@ -160,7 +176,7 @@ export function ImportDialog() {
             Cancel
           </Button>
           <Button onClick={applyImport} data-testid="confirm-import">
-            {confirmReplace ? "Replace table" : "Preview and import"}
+            {confirmReplace ? "Replace table" : preview ? confirmLabel : "Import table"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -27,7 +27,19 @@ export function restoreTable(raw: string | null | undefined): TableModel | null 
     if (!Array.isArray(table.rows) || !Array.isArray(table.columns)) return null;
     if (!isValidClassName(table.className)) return null;
     if (table.rows.some((row) => row.cells.length !== table.columns.length)) return null;
-    return table;
+    const sourceKind = table.sourceKind;
+    return {
+      ...table,
+      sourceKind:
+        sourceKind === "sample" ||
+        sourceKind === "blank" ||
+        sourceKind === "user" ||
+        sourceKind === "restored" ||
+        sourceKind === "imported" ||
+        sourceKind === "example"
+          ? sourceKind
+          : "restored",
+    };
   } catch {
     return null;
   }

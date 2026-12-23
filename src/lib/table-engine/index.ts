@@ -18,6 +18,7 @@ export * from "./validate";
 
 import { generateCss, generateCombined } from "./css";
 import { generateHtml } from "./html";
+import { exportCsv } from "./csv";
 import { exportJson } from "./json";
 import { generateJsx } from "./jsx";
 import { exportMarkdown } from "./markdown";
@@ -30,6 +31,7 @@ export function generateOutput(table: TableModel): {
   jsx: string;
   markdown: string;
   json: string;
+  csv: string;
 } {
   const html = generateHtml(table);
   const css = generateCss(table);
@@ -40,5 +42,6 @@ export function generateOutput(table: TableModel): {
     jsx: generateJsx(table),
     markdown: exportMarkdown(table),
     json: exportJson(table),
+    csv: exportCsv(table),
   };
 }

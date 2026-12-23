@@ -19,11 +19,12 @@ export function parseCsv(
   input: string,
   limits: ImportLimits = DEFAULT_IMPORT_LIMITS,
 ): CsvParseResult {
-  if (input.length > limits.maxFileBytes) {
+  const csv = input.replace(/^\uFEFF/, "");
+  if (csv.length > limits.maxFileBytes) {
     return { ok: false, error: `CSV is larger than ${Math.round(limits.maxFileBytes / 1000)} KB.` };
   }
 
-  const parsed = Papa.parse<string[]>(input, {
+  const parsed = Papa.parse<string[]>(csv, {
     skipEmptyLines: false,
     quoteChar: '"',
     escapeChar: '"',
@@ -62,19 +63,20 @@ export function parseImportedText(
   input: string,
   limits: ImportLimits = DEFAULT_IMPORT_LIMITS,
 ): CsvParseResult {
-  if (input.length > limits.maxFileBytes) {
+  const text = input.replace(/^\uFEFF/, "");
+  if (text.length > limits.maxFileBytes) {
     return { ok: false, error: `Imported data is larger than ${Math.round(limits.maxFileBytes / 1000)} KB.` };
   }
 
-  const trimmed = input.trim();
+  const trimmed = text.trim();
   if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
     return parseJsonTable(trimmed, limits);
   }
   if (trimmed.includes("|") && trimmed.includes("\n")) {
     return parseMarkdownTable(trimmed);
   }
-  if (input.includes("\t")) {
-    const parsed = parseClipboardText(input, limits);
+  if (text.includes("\t")) {
+    const parsed = parseClipboardText(text, limits);
     if (parsed.kind === "too-large") return { ok: false, error: parsed.error };
     if (parsed.kind !== "grid" || parsed.cells.length === 0) {
       return { ok: false, error: "Could not parse the pasted spreadsheet data." };
@@ -82,7 +84,7 @@ export function parseImportedText(
     return { ok: true, rows: parsed.cells, warnings: [] };
   }
 
-  return parseCsv(input, limits);
+  return parseCsv(text, limits);
 }
 
 export function tableFromGrid(
@@ -110,7 +112,8 @@ export function tableFromGrid(
   table.hasHeaderRow = header;
   table.hasFooter = false;
   table.hasHeaderColumn = false;
-  if (options.caption) table.caption = options.caption;
+  table.sourceKind = "imported";
+  if (options.caption !== undefined) table.caption = options.caption;
   return table;
 }
 
@@ -142,6 +145,7 @@ export function applyGridToTable(
   next.styles = current.styles;
   next.export = current.export;
   next.className = table.className;
-  if (!options.caption) next.caption = table.caption;
+  next.sourceKind = "imported";
+  if (options.caption === undefined) next.caption = table.caption;
   return next;
 }

@@ -8,12 +8,21 @@ importers:
 
   .:
     dependencies:
+      '@portabletext/block-tools':
+        specifier: ^6.0.11
+        version: 6.0.11(@types/react@19.3.4)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(jsdom@31.3.0(@noble/hashes@2.5.1))(vite@8.4.5(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)))
       '@portabletext/react':
         specifier: ^8.0.3
         version: 8.0.3(react@19.3.1)
+      '@sanity/client':
+        specifier: ^8.18.0
+        version: 8.18.0(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(jsdom@31.3.0(@noble/hashes@2.5.1))(vite@8.4.5(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)))
       '@sanity/image-url':
         specifier: ^2.2.0
         version: 2.2.0
+      '@sanity/schema':
+        specifier: ^7.1.0
+        version: 7.1.0(@types/react@19.3.4)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(jsdom@31.3.0(@noble/hashes@2.5.1))(vite@8.4.5(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)))
       '@sanity/vision':
         specifier: ^7.1.0
         version: 7.1.0(53700be89dad1545b3c158a589a206a0)
@@ -1914,6 +1923,10 @@ packages:
   '@pnpm/npm-conf@3.0.3':
     resolution: {integrity: sha512-//0sR/cow/s4ICQaYoAobOl4aU8cjU6x/V24V7XkKotb9+O+3zySIYp146vpaobYHnxa4pZX8NkV54Z5AwbDKA==}
     engines: {node: '>=12'}
+
+  '@portabletext/block-tools@6.0.11':
+    resolution: {integrity: sha512-gRD0iAeUqwNtalDvGaQMjY/d+THZmxeip+p92EQKZ+OpMcVm1xroxYbPRsDJefDioKyCsw8iDXXh0+4eZw85hg==}
+    engines: {node: '>=22.12'}
 
   '@portabletext/editor@8.3.0':
     resolution: {integrity: sha512-SInacsp3kixjKl35fHNasJiUXtBFpp1wvnEPT3uMTM8wwf9FgMenrIePtSnppXnxMqOPguV7dSYfX86E/xkc7g==}
@@ -9391,6 +9404,16 @@ snapshots:
       '@pnpm/config.env-replace': 1.1.0
       '@pnpm/network.ca-file': 1.0.2
       config-chain: 1.1.13
+
+  '@portabletext/block-tools@6.0.11(@types/react@19.3.4)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(jsdom@31.3.0(@noble/hashes@2.5.1))(vite@8.4.5(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)))':
+    dependencies:
+      '@portabletext/html': 2.0.4
+      '@portabletext/sanity-bridge': 5.0.4(@types/react@19.3.4)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(jsdom@31.3.0(@noble/hashes@2.5.1))(vite@8.4.5(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)))
+      '@portabletext/schema': 3.1.2
+      '@sanity/types': 7.1.0(@types/react@19.3.4)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(jsdom@31.3.0(@noble/hashes@2.5.1))(vite@8.4.5(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)))
+    transitivePeerDependencies:
+      - '@types/react'
+      - vitest
 
   '@portabletext/editor@8.3.0(@types/react@19.3.4)(react@19.3.1)':
     dependencies:

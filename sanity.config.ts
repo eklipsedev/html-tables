@@ -8,7 +8,7 @@ import { sanityEnv } from "./src/sanity/env";
 export default defineConfig({
   name: "html-tables",
   title: "HTML Tables",
-  projectId: sanityEnv.projectId || "placeholder",
+  projectId: sanityEnv.projectId,
   dataset: sanityEnv.dataset,
   basePath: "/studio",
   plugins: [structureTool({ structure }), visionTool()],

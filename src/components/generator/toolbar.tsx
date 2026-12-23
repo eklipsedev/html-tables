@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import {
   BetweenHorizontalStart,
   BetweenVerticalStart,
@@ -87,6 +88,21 @@ function Divider() {
 }
 
 export function GeneratorToolbar() {
+  const pathname = usePathname();
+  const converterSlug = pathname.startsWith("/convert/") ? pathname.slice("/convert/".length) : "";
+  const importLabel = converterSlug
+    ? (converterSlug === "csv-to-html-table"
+        ? "Upload CSV"
+        : converterSlug === "excel-to-html-table"
+          ? "Paste Excel data"
+          : converterSlug === "google-sheets-to-html-table"
+            ? "Paste spreadsheet data"
+            : converterSlug === "json-to-html-table"
+              ? "Import JSON"
+              : converterSlug === "markdown-to-html-table"
+                ? "Import Markdown"
+                : "Import")
+    : "Import";
   const saveStatus = useGeneratorStore((state) => state.saveStatus);
   const lastSavedAt = useGeneratorStore((state) => state.lastSavedAt);
   const persistEnabled = useGeneratorStore((state) => state.persistEnabled);
@@ -146,7 +162,7 @@ export function GeneratorToolbar() {
           </Button>
           <Button size="sm" variant="outline" onClick={() => setImportOpen(true)} data-testid="import-data">
             <Upload />
-            Import
+            {importLabel}
           </Button>
         </Group>
         <Divider />

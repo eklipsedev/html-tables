@@ -86,7 +86,7 @@ Canonical origin: `https://www.htmltables.io`
 
 Preserved paths: `/`, `/blog`, `/blog/[slug]`, `/tags/[slug]`, `/attributes/[slug]`, `/properties`, `/properties/[slug]`, `/convert/[slug]`, `/faq`, `/faq/[slug]`, `/contact`, `/privacy-policy`.
 
-Preview and non-production deployments send `noindex`. Production pages remain indexable.
+Canonical origin is always `https://www.htmltables.io`. Indexing is hostname-aware via `X-Robots-Tag` in `src/proxy.ts`. `www.htmltables.io` / `htmltables.io` may be indexed; `vercel.app` staging and preview hosts send `noindex, nofollow` even if `VERCEL_ENV=production`. `robots.txt` still allows crawlers so they can see those headers.
 
 ## Security
 

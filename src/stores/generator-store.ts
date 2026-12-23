@@ -16,6 +16,7 @@ import {
   insertColumn,
   insertRow,
   pasteGrid,
+  shouldReplacePristineDemonstration,
   pushHistory,
   resizeTable,
   redoHistory,
@@ -62,7 +63,7 @@ type GeneratorState = {
   codeFullscreen: boolean;
   copiedFormat: string | null;
   hydrate: (table: TableModel | null, persistEnabled: boolean, storageAvailable: boolean) => void;
-  commit: (table: TableModel) => void;
+  commit: (table: TableModel, options?: { preserveSource?: boolean }) => void;
   undo: () => void;
   redo: () => void;
   setSelection: (selection: Selection) => void;
@@ -106,8 +107,12 @@ type GeneratorState = {
   loadTable: (table: TableModel) => void;
 };
 
-function withTable(history: HistoryState, table: TableModel) {
-  const next = pushHistory(history, table);
+function withTable(history: HistoryState, table: TableModel, preserveSource = false) {
+  const nextTable =
+    preserveSource || (table.sourceKind !== "sample" && table.sourceKind !== "blank")
+      ? table
+      : { ...table, sourceKind: "user" as const };
+  const next = pushHistory(history, nextTable);
   return { history: next, table: next.present };
 }
 
@@ -140,7 +145,7 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => ({
       saveStatus: !storageAvailable ? "unavailable" : persistEnabled ? "saved" : "disabled",
     });
   },
-  commit: (table) => set((state) => withTable(state.history, table)),
+  commit: (table, options) => set((state) => withTable(state.history, table, options?.preserveSource)),
   undo: () =>
     set((state) => {
       const history = undoHistory(state.history);
@@ -177,8 +182,8 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => ({
   },
   setCodeFullscreen: (codeFullscreen) => set({ codeFullscreen }),
   setCopiedFormat: (copiedFormat) => set({ copiedFormat }),
-  newTable: () => get().commit(createDefaultTable()),
-  resetAll: () => get().commit(createDefaultTable()),
+  newTable: () => get().commit(createDefaultTable(), { preserveSource: true }),
+  resetAll: () => get().commit(createDefaultTable(), { preserveSource: true }),
   updateCaption: (caption) => get().commit(setCaption(get().table, caption)),
   updateClassName: (className) => get().commit(setClassName(get().table, className)),
   updateCell: (rowIndex, columnIndex, content) => {
@@ -245,10 +250,17 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => ({
   resetTableStyles: () => get().commit(resetStyles(get().table)),
   pasteAtSelection: (grid) => {
     const selection = get().selection ?? { rowIndex: 0, columnIndex: 0 };
-    get().commit(pasteGrid(get().table, selection.rowIndex, selection.columnIndex, grid));
+    const current = get().table;
+    if (shouldReplacePristineDemonstration(current, selection.rowIndex, selection.columnIndex, grid)) {
+      get().commit(applyGridToTable(current, grid, { firstRowIsHeader: true, caption: "" }), {
+        preserveSource: true,
+      });
+      return;
+    }
+    get().commit(pasteGrid(current, selection.rowIndex, selection.columnIndex, grid));
   },
   importGrid: (grid, firstRowIsHeader, caption) => {
-    get().commit(applyGridToTable(get().table, grid, { firstRowIsHeader, caption }));
+    get().commit(applyGridToTable(get().table, grid, { firstRowIsHeader, caption }), { preserveSource: true });
   },
   applyStylePreset: (preset) => get().commit(applyPreset(get().table, preset)),
   patchStyles: (patch) => get().commit(updateStyles(get().table, patch)),
@@ -257,5 +269,5 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => ({
   setHasHeaderColumn: (enabled) => get().commit(setHeaderColumn(get().table, enabled)),
   setHasFooter: (enabled) => get().commit(setFooter(get().table, enabled)),
   resize: (columns, rows) => get().commit(resizeTable(get().table, columns, rows)),
-  loadTable: (table) => get().commit(table),
+  loadTable: (table) => get().commit({ ...table, sourceKind: "example" }, { preserveSource: true }),
 }));

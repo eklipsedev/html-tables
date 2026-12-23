@@ -61,20 +61,39 @@ export default async function BlogPage() {
               {articles.length} {articles.length === 1 ? "article" : "articles"}
             </span>
           </div>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 md:gap-5">
-            {articles.map((article) => (
-              <DirectoryCard
-                key={article.slug}
-                href={`/blog/${article.slug}`}
-                kicker={`${readingTimeMinutes(article)} min read`}
-                title={article.title}
-                description={article.description}
-                action="Read guide →"
-                mono={false}
-                testId={`article-card-${article.slug}`}
-              />
-            ))}
-          </div>
+          {articles.length === 0 ? (
+            <div className="mt-6 rounded-lg border border-border bg-white p-6" data-testid="blog-empty">
+              <h3 className="text-base font-semibold">Guides are being published</h3>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+                There are no published articles in the content library yet. Existing HTML Tables guides will
+                appear here after they are migrated into Sanity and published. The generator, converters, and
+                HTML reference pages remain available.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Button asChild>
+                  <Link href="/#generator">Open Table Generator →</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/tags">Explore HTML tags</Link>
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 md:gap-5">
+              {articles.map((article) => (
+                <DirectoryCard
+                  key={article.slug}
+                  href={`/blog/${article.slug}`}
+                  kicker={`${readingTimeMinutes(article)} min read`}
+                  title={article.title}
+                  description={article.description}
+                  action="Read guide →"
+                  mono={false}
+                  testId={`article-card-${article.slug}`}
+                />
+              ))}
+            </div>
+          )}
         </section>
       </div>
       <HomeCta

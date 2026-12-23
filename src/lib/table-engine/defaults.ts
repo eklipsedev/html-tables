@@ -104,6 +104,7 @@ export function createDefaultTable(): TableModel {
       hasFooter: false,
       styles: structuredClone(DEFAULT_STYLES),
       export: structuredClone(DEFAULT_EXPORT),
+      sourceKind: "blank",
     };
   });
 }
@@ -140,6 +141,7 @@ export function createSampleTable(): TableModel {
         borderColor: "#e2e4e9",
       },
       export: structuredClone(DEFAULT_EXPORT),
+      sourceKind: "sample",
     };
   });
 }

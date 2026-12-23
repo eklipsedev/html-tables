@@ -3,7 +3,7 @@ import { sanityEnv } from "./src/sanity/env";
 
 export default defineCliConfig({
   api: {
-    projectId: sanityEnv.projectId || "placeholder",
+    projectId: sanityEnv.projectId,
     dataset: sanityEnv.dataset,
   },
 });

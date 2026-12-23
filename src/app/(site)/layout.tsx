@@ -1,12 +1,23 @@
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { getSearchIndex } from "@/lib/search";
+import { getArticles } from "@/lib/content/provider";
+import { buildSearchIndex } from "@/lib/search";
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const articles = await getArticles();
+
   return (
     <>
-      <SiteHeader searchItems={getSearchIndex()} />
-      <div className="flex flex-1 flex-col">{children}</div>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:shadow"
+      >
+        Skip to content
+      </a>
+      <SiteHeader searchItems={buildSearchIndex(articles)} />
+      <div id="main-content" className="flex flex-1 flex-col">
+        {children}
+      </div>
       <SiteFooter />
     </>
   );

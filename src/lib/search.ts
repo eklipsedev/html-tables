@@ -1,5 +1,5 @@
-import { articles } from "./content/fixtures";
 import { converters, cssProperties, faqs, htmlAttributes, htmlTags } from "./content/reference";
+import type { Article } from "./content/types";
 
 export type SearchItem = {
   href: string;
@@ -8,7 +8,7 @@ export type SearchItem = {
   description: string;
 };
 
-export function getSearchIndex(): SearchItem[] {
+export function getStaticSearchIndex(): SearchItem[] {
   return [
     { href: "/", title: "HTML Table Generator", group: "Product", description: "Create and export HTML tables." },
     { href: "/blog", title: "Blog and guides", group: "Learn", description: "Tutorials about HTML tables." },
@@ -46,13 +46,25 @@ export function getSearchIndex(): SearchItem[] {
       group: "FAQ",
       description: item.description,
     })),
-    ...articles.map((item) => ({
-      href: `/blog/${item.slug}`,
-      title: item.title,
-      group: "Guides",
-      description: item.description,
-    })),
   ];
+}
+
+export function articleSearchItems(articles: Article[]): SearchItem[] {
+  return articles.map((item) => ({
+    href: `/blog/${item.slug}`,
+    title: item.title,
+    group: "Guides",
+    description: item.description,
+  }));
+}
+
+export function buildSearchIndex(articles: Article[]): SearchItem[] {
+  return [...getStaticSearchIndex(), ...articleSearchItems(articles)];
+}
+
+/** @deprecated Use buildSearchIndex with published articles. */
+export function getSearchIndex(): SearchItem[] {
+  return getStaticSearchIndex();
 }
 
 export function searchItems(query: string, items: SearchItem[] | undefined): SearchItem[] {
@@ -62,4 +74,8 @@ export function searchItems(query: string, items: SearchItem[] | undefined): Sea
   return catalog
     .filter((item) => `${item.title} ${item.description} ${item.group}`.toLowerCase().includes(needle))
     .slice(0, 12);
+}
+
+export function assertSearchDestinationsExist(items: SearchItem[], availableHrefs: Set<string>): SearchItem[] {
+  return items.filter((item) => !availableHrefs.has(item.href));
 }

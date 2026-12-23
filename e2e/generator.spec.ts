@@ -21,6 +21,29 @@ test.describe("generator", () => {
     await expect(page.getByTestId("code-output")).toContainText("Products");
   });
 
+  test("spreadsheet paste into a pristine sample replaces leftover demonstration data", async ({ page }) => {
+    await expect(page.getByTestId("cell-1-0")).toContainText("Keyboard");
+    await page.getByTestId("cell-0-0").click();
+    await page.getByTestId("table-canvas").evaluate((node) => {
+      const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+      Object.defineProperty(event, "clipboardData", {
+        value: {
+          getData: () => "SKU\tName\tPrice\n001\tA & B\t$2\n002\tC < D\t$3",
+        },
+      });
+      node.dispatchEvent(event);
+    });
+    await expect(page.getByTestId("cell-0-0")).toContainText("SKU");
+    await expect(page.getByTestId("cell-1-1")).toContainText("A & B");
+    await expect(page.getByTestId("cell-1-0")).not.toContainText("Keyboard");
+    await expect(page.getByTestId("code-output")).not.toContainText("Stock");
+    await expect(page.getByTestId("caption-input")).toHaveValue("");
+    await page.getByTestId("undo").click();
+    await expect(page.getByTestId("cell-1-0")).toContainText("Keyboard");
+    await page.getByTestId("redo").click();
+    await expect(page.getByTestId("cell-0-0")).toContainText("SKU");
+  });
+
   test("spreadsheet paste populates multiple cells", async ({ page }) => {
     await page.getByTestId("cell-0-0").click();
     await page.getByTestId("table-canvas").evaluate((node) => {

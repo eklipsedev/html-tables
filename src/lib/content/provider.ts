@@ -1,3 +1,4 @@
+import { contentSource, hasSanityConfig } from "@/sanity/env";
 import { getSanityClient } from "@/sanity/client";
 import { articleBySlugQuery, articlesQuery, featuredHomepageArticlesQuery, htmlTagBySlugQuery, htmlTagsQuery } from "@/sanity/queries";
 import { selectFeaturedArticles } from "./featured";
@@ -28,13 +29,50 @@ type SanityArticle = {
   featuredImageAlt?: string;
 };
 
+export type ContentLoadResult<T> = {
+  ok: true;
+  source: "fixtures" | "sanity";
+  data: T;
+} | {
+  ok: false;
+  source: "sanity";
+  error: string;
+};
+
 export function isSanityConfigured(): boolean {
-  return Boolean(process.env.NEXT_PUBLIC_SANITY_PROJECT_ID && process.env.NEXT_PUBLIC_SANITY_DATASET);
+  return hasSanityConfig();
 }
 
 export function shouldUseFixtures(): boolean {
-  if (isSanityConfigured()) return false;
-  return process.env.VERCEL_ENV !== "production";
+  return contentSource() === "fixtures";
+}
+
+function logContentDiagnostic(message: string, extra?: Record<string, unknown>) {
+  console.info(`[content] ${message}`, extra ?? "");
+}
+
+function failCms<T>(error: unknown, context: string): ContentLoadResult<T> {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(`[content] Sanity query failed (${context}): ${message}`);
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(`Sanity content request failed (${context}). Refusing to treat this as an empty collection.`);
+  }
+  return { ok: false, source: "sanity", error: message };
+}
+
+async function fetchSanity<T>(query: string, params: Record<string, unknown> = {}, context: string): Promise<ContentLoadResult<T>> {
+  const client = getSanityClient();
+  if (!client) {
+    return failCms(new Error("Sanity client is not configured"), context);
+  }
+  try {
+    const data = await client.fetch<T>(query, params, {
+      next: { tags: ["sanity", "articles"], revalidate: 60 },
+    });
+    return { ok: true, source: "sanity", data };
+  } catch (error) {
+    return failCms<T>(error, context);
+  }
 }
 
 function compactSlugs(value?: Array<string | null> | null): string[] | undefined {
@@ -75,30 +113,42 @@ export async function getArticle(slug: string): Promise<Article | null> {
   if (shouldUseFixtures()) return getFixtureArticle(slug);
   if (!isSanityConfigured()) return null;
 
-  const client = getSanityClient();
-  if (!client) return null;
-  const doc = await client.fetch<SanityArticle | null>(articleBySlugQuery, { slug });
-  return mapSanityArticle(doc);
+  const result = await fetchSanity<SanityArticle | null>(articleBySlugQuery, { slug }, `article:${slug}`);
+  if (!result.ok) return null;
+  return mapSanityArticle(result.data);
 }
 
 export async function getArticles(): Promise<Article[]> {
-  if (shouldUseFixtures()) return articles;
-  if (!isSanityConfigured()) return [];
+  if (shouldUseFixtures()) {
+    logContentDiagnostic("using development fixtures", { count: articles.length });
+    return articles;
+  }
+  if (!isSanityConfigured()) {
+    logContentDiagnostic("Sanity is not configured; published article list is empty");
+    return [];
+  }
 
-  const client = getSanityClient();
-  if (!client) return [];
-  const docs = await client.fetch<SanityArticle[]>(articlesQuery);
-  return docs.map((doc) => mapSanityArticle(doc)).filter((article): article is Article => Boolean(article));
+  const result = await fetchSanity<SanityArticle[]>(articlesQuery, {}, "articles");
+  if (!result.ok) return [];
+  const mapped = (result.data ?? [])
+    .map((doc) => mapSanityArticle(doc))
+    .filter((article): article is Article => Boolean(article));
+  logContentDiagnostic("loaded published articles from Sanity", { count: mapped.length });
+  return mapped;
 }
 
 export async function getFeaturedArticles(): Promise<Article[]> {
   const all = await getArticles();
   if (shouldUseFixtures()) return selectFeaturedArticles(all);
+  if (!isSanityConfigured()) return selectFeaturedArticles(all);
 
-  const client = getSanityClient();
-  if (!client) return selectFeaturedArticles(all);
-  const result = await client.fetch<{ articles?: SanityArticle[] | null } | null>(featuredHomepageArticlesQuery);
-  const featured = (result?.articles ?? [])
+  const result = await fetchSanity<{ articles?: SanityArticle[] | null } | null>(
+    featuredHomepageArticlesQuery,
+    {},
+    "featured-articles",
+  );
+  if (!result.ok) return selectFeaturedArticles(all);
+  const featured = (result.data?.articles ?? [])
     .map((doc) => mapSanityArticle(doc))
     .filter((article): article is Article => Boolean(article));
   return selectFeaturedArticles(all, featured);
@@ -141,10 +191,9 @@ function overlayTag(fixture: TagPageDoc, cms: SanityTag | null): TagPageDoc {
 
 export async function getTagPages(): Promise<TagPageDoc[]> {
   if (shouldUseFixtures() || !isSanityConfigured()) return tagPages;
-  const client = getSanityClient();
-  if (!client) return tagPages;
-  const docs = await client.fetch<SanityTag[]>(htmlTagsQuery);
-  const bySlug = new Map((docs ?? []).map((doc) => [doc.slug, doc]));
+  const result = await fetchSanity<SanityTag[]>(htmlTagsQuery, {}, "html-tags");
+  if (!result.ok) return tagPages;
+  const bySlug = new Map((result.data ?? []).map((doc) => [doc.slug, doc]));
   return tagPages.map((fixture) => overlayTag(fixture, bySlug.get(fixture.slug) ?? null));
 }
 
@@ -152,8 +201,7 @@ export async function getPublishedTagPage(slug: string): Promise<TagPageDoc | nu
   const fixture = getTagPage(slug);
   if (!fixture) return null;
   if (shouldUseFixtures() || !isSanityConfigured()) return fixture;
-  const client = getSanityClient();
-  if (!client) return fixture;
-  const doc = await client.fetch<SanityTag | null>(htmlTagBySlugQuery, { slug });
-  return overlayTag(fixture, doc);
+  const result = await fetchSanity<SanityTag | null>(htmlTagBySlugQuery, { slug }, `html-tag:${slug}`);
+  if (!result.ok) return fixture;
+  return overlayTag(fixture, result.data);
 }

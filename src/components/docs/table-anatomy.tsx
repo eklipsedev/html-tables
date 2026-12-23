@@ -21,10 +21,12 @@ export function TableAnatomy({
   summaries = {},
   compact = false,
   initial = "table",
+  currentSlug,
 }: {
   summaries?: Partial<Record<TagSlug, string>>;
   compact?: boolean;
   initial?: AnatomyElement;
+  currentSlug?: string;
 }) {
   const [selected, setSelected] = useState<AnatomyElement>(initial);
   const [hovered, setHovered] = useState<AnatomyElement | null>(null);
@@ -137,12 +139,16 @@ export function TableAnatomy({
           <p className="font-mono text-[17px] font-semibold tracking-tight text-foreground">{formatTagName(selectedTag)}</p>
           <p className="mt-1 text-[15px] font-semibold text-foreground">{copy.title}</p>
           <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{summary}</p>
-          <Link
-            href={`/tags/${selectedTag}`}
-            className="mt-3 inline-flex text-[13px] font-medium text-brand-dark hover:underline"
-          >
-            View {formatTagName(selectedTag)} documentation →
-          </Link>
+          {currentSlug === selectedTag ? (
+            <p className="mt-3 text-[13px] font-medium text-muted-foreground">View syntax</p>
+          ) : (
+            <Link
+              href={`/tags/${selectedTag}`}
+              className="mt-3 inline-flex text-[13px] font-medium text-brand-dark hover:underline"
+            >
+              View {formatTagName(selectedTag)} documentation →
+            </Link>
+          )}
         </div>
       </div>
     </div>

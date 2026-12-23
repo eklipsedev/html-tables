@@ -1,0 +1,45 @@
+original_url,intended_new_url,staging_status,redirect_destination,canonical_url,x_robots_tag,source_content_type,migration_status,required_action
+https://www.htmltables.io,https://www.htmltables.io,200,,https://www.htmltables.io,,page,ok,
+https://www.htmltables.io/blog,https://www.htmltables.io/blog,200,,https://www.htmltables.io/blog,,article,ok,
+https://www.htmltables.io/contact,https://www.htmltables.io/contact,200,,https://www.htmltables.io/contact,,contact,ok,
+https://www.htmltables.io/faq,https://www.htmltables.io/faq,200,,https://www.htmltables.io/faq,,faq,ok,
+https://www.htmltables.io/privacy-policy,https://www.htmltables.io/privacy-policy,200,,https://www.htmltables.io/privacy-policy,,privacy,ok,
+https://www.htmltables.io/properties,https://www.htmltables.io/properties,200,,https://www.htmltables.io/properties,,css-property,ok,
+https://www.htmltables.io/faq/does-anyone-still-use-html-tables,https://www.htmltables.io/faq/does-anyone-still-use-html-tables,200,,https://www.htmltables.io/faq/does-anyone-still-use-html-tables,,faq,ok,
+https://www.htmltables.io/faq/what-are-html-tables-used-for,https://www.htmltables.io/faq/what-are-html-tables-used-for,200,,https://www.htmltables.io/faq/what-are-html-tables-used-for,,faq,ok,
+https://www.htmltables.io/faq/when-should-you-not-use-html-tables,https://www.htmltables.io/faq/when-should-you-not-use-html-tables,200,,https://www.htmltables.io/faq/when-should-you-not-use-html-tables,,faq,ok,
+https://www.htmltables.io/blog/beginners-guide-to-html-tables,https://www.htmltables.io/blog/beginners-guide-to-html-tables,404,,https://www.htmltables.io/blog/beginners-guide-to-html-tables,,article,missing,Publish migrated Sanity article
+https://www.htmltables.io/blog/can-i-learn-javascript-without-html-and-css,https://www.htmltables.io/blog/can-i-learn-javascript-without-html-and-css,404,,https://www.htmltables.io/blog/can-i-learn-javascript-without-html-and-css,,article,missing,Publish migrated Sanity article
+https://www.htmltables.io/blog/creating-a-sticky-header-for-html-tables,https://www.htmltables.io/blog/creating-a-sticky-header-for-html-tables,404,,https://www.htmltables.io/blog/creating-a-sticky-header-for-html-tables,,article,missing,Publish migrated Sanity article
+https://www.htmltables.io/blog/how-to-bold-and-underline-in-html,https://www.htmltables.io/blog/how-to-bold-and-underline-in-html,404,,https://www.htmltables.io/blog/how-to-bold-and-underline-in-html,,article,missing,Publish migrated Sanity article
+https://www.htmltables.io/blog/how-to-create-an-html-table-with-no-border,https://www.htmltables.io/blog/how-to-create-an-html-table-with-no-border,404,,https://www.htmltables.io/blog/how-to-create-an-html-table-with-no-border,,article,missing,Publish migrated Sanity article
+https://www.htmltables.io/blog/how-to-display-sql-data-in-html,https://www.htmltables.io/blog/how-to-display-sql-data-in-html,404,,https://www.htmltables.io/blog/how-to-display-sql-data-in-html,,article,missing,Publish migrated Sanity article
+https://www.htmltables.io/blog/how-to-fix-dead-images-in-html,https://www.htmltables.io/blog/how-to-fix-dead-images-in-html,404,,https://www.htmltables.io/blog/how-to-fix-dead-images-in-html,,article,missing,Publish migrated Sanity article
+https://www.htmltables.io/blog/how-to-hide-and-show-a-row-in-an-html-table,https://www.htmltables.io/blog/how-to-hide-and-show-a-row-in-an-html-table,404,,https://www.htmltables.io/blog/how-to-hide-and-show-a-row-in-an-html-table,,article,missing,Publish migrated Sanity article
+https://www.htmltables.io/blog/how-to-make-an-html-table-with-rounded-corners,https://www.htmltables.io/blog/how-to-make-an-html-table-with-rounded-corners,404,,https://www.htmltables.io/blog/how-to-make-an-html-table-with-rounded-corners,,article,missing,Publish migrated Sanity article
+https://www.htmltables.io/blog/how-to-merge-cells-in-html-tables,https://www.htmltables.io/blog/how-to-merge-cells-in-html-tables,404,,https://www.htmltables.io/blog/how-to-merge-cells-in-html-tables,,article,missing,Publish migrated Sanity article
+https://www.htmltables.io/blog/how-to-put-two-youtube-videos-side-by-side-in-html,https://www.htmltables.io/blog/how-to-put-two-youtube-videos-side-by-side-in-html,404,,https://www.htmltables.io/blog/how-to-put-two-youtube-videos-side-by-side-in-html,,article,missing,Publish migrated Sanity article
+https://www.htmltables.io/blog/html-table-borders,https://www.htmltables.io/blog/html-table-borders,404,,https://www.htmltables.io/blog/html-table-borders,,article,missing,Publish migrated Sanity article
+https://www.htmltables.io/tags/caption,https://www.htmltables.io/tags/caption,200,,https://www.htmltables.io/tags/caption,,html-tag,ok,
+https://www.htmltables.io/tags/col,https://www.htmltables.io/tags/col,200,,https://www.htmltables.io/tags/col,,html-tag,ok,
+https://www.htmltables.io/tags/colgroup,https://www.htmltables.io/tags/colgroup,200,,https://www.htmltables.io/tags/colgroup,,html-tag,ok,
+https://www.htmltables.io/tags/table,https://www.htmltables.io/tags/table,200,,https://www.htmltables.io/tags/table,,html-tag,ok,
+https://www.htmltables.io/tags/tbody,https://www.htmltables.io/tags/tbody,200,,https://www.htmltables.io/tags/tbody,,html-tag,ok,
+https://www.htmltables.io/tags/td,https://www.htmltables.io/tags/td,200,,https://www.htmltables.io/tags/td,,html-tag,ok,
+https://www.htmltables.io/tags/tfoot,https://www.htmltables.io/tags/tfoot,200,,https://www.htmltables.io/tags/tfoot,,html-tag,ok,
+https://www.htmltables.io/tags/th,https://www.htmltables.io/tags/th,200,,https://www.htmltables.io/tags/th,,html-tag,ok,
+https://www.htmltables.io/tags/thead,https://www.htmltables.io/tags/thead,200,,https://www.htmltables.io/tags/thead,,html-tag,ok,
+https://www.htmltables.io/tags/tr,https://www.htmltables.io/tags/tr,200,,https://www.htmltables.io/tags/tr,,html-tag,ok,
+https://www.htmltables.io/properties/background-color,https://www.htmltables.io/properties/background-color,200,,https://www.htmltables.io/properties/background-color,,css-property,ok,
+https://www.htmltables.io/properties/font-size,https://www.htmltables.io/properties/font-size,200,,https://www.htmltables.io/properties/font-size,,css-property,ok,
+https://www.htmltables.io/properties/vertical-align,https://www.htmltables.io/properties/vertical-align,200,,https://www.htmltables.io/properties/vertical-align,,css-property,ok,
+https://www.htmltables.io/properties/white-space,https://www.htmltables.io/properties/white-space,200,,https://www.htmltables.io/properties/white-space,,css-property,ok,
+https://www.htmltables.io/convert/csv-to-html-table,https://www.htmltables.io/convert/csv-to-html-table,200,,https://www.htmltables.io/convert/csv-to-html-table,,converter,ok,
+https://www.htmltables.io/convert/excel-to-html-table,https://www.htmltables.io/convert/excel-to-html-table,200,,https://www.htmltables.io/convert/excel-to-html-table,,converter,ok,
+https://www.htmltables.io/convert/google-sheets-to-html-table,https://www.htmltables.io/convert/google-sheets-to-html-table,200,,https://www.htmltables.io/convert/google-sheets-to-html-table,,converter,ok,
+https://www.htmltables.io/attributes/colspan,https://www.htmltables.io/attributes/colspan,200,,https://www.htmltables.io/attributes/colspan,,html-attribute,ok,
+https://www.htmltables.io/attributes/rowspan,https://www.htmltables.io/attributes/rowspan,200,,https://www.htmltables.io/attributes/rowspan,,html-attribute,ok,
+https://www.htmltables.io/tags,https://www.htmltables.io/tags,200,,https://www.htmltables.io/tags,,html-tag,ok,
+https://www.htmltables.io/attributes,https://www.htmltables.io/attributes,200,,https://www.htmltables.io/attributes,,html-attribute,ok,
+https://www.htmltables.io/convert/json-to-html-table,https://www.htmltables.io/convert/json-to-html-table,200,,https://www.htmltables.io/convert/json-to-html-table,,converter,ok,
+https://www.htmltables.io/convert/markdown-to-html-table,https://www.htmltables.io/convert/markdown-to-html-table,200,,https://www.htmltables.io/convert/markdown-to-html-table,,converter,ok,

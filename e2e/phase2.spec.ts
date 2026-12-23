@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 
 test("contact page has no form", async ({ page }) => {
   await page.goto("/contact");
-  await expect(page.getByRole("heading", { name: "Contact" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Get in touch" })).toBeVisible();
   await expect(page.locator("form")).toHaveCount(0);
-  await expect(page.getByText("There is no contact form")).toBeVisible();
+  await expect(page.getByText("no public contact inbox")).toBeVisible();
 });
 
 test("csv converter reuses the generator", async ({ page }) => {

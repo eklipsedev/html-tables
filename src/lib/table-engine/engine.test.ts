@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseClipboardText } from "./clipboard";
 import { generateCss } from "./css";
-import { exportCsv, parseCsv, parseImportedText } from "./csv";
+import { applyGridToTable, exportCsv, parseCsv, parseImportedText } from "./csv";
 import { createDefaultTable, createSampleTable } from "./defaults";
 import { escapeHtml } from "./escape";
 import { createHistory, pushHistory, redoHistory, undoHistory } from "./history";
@@ -15,6 +15,7 @@ import {
   addColumn,
   addRow,
   pasteGrid,
+  shouldReplacePristineDemonstration,
   removeColumn,
   removeRow,
   setCellContent,
@@ -228,5 +229,39 @@ describe("history and serialization", () => {
     expect(next.columns.length).toBeGreaterThanOrEqual(3);
     expect(next.rows[0]?.cells[0]?.content.text).toBe("Product");
     expect(next.rows[2]?.cells[2]?.content.text).toBe("20");
+  });
+
+  it("replaces a pristine demonstration table instead of leaving leftover sample columns", () => {
+    const sample = createSampleTable();
+    const grid = [
+      ["SKU", "Name", "Price"],
+      ["001", "A & B", "$2"],
+      ["002", "C < D", "$3"],
+    ];
+    expect(shouldReplacePristineDemonstration(sample, 0, 0, grid)).toBe(true);
+    const next = applyGridToTable(sample, grid, { firstRowIsHeader: true, caption: "" });
+    expect(next.columns).toHaveLength(3);
+    expect(next.rows).toHaveLength(3);
+    expect(next.caption).toBe("");
+    expect(next.rows[1]?.cells[1]?.content.text).toBe("A & B");
+    expect(next.rows.some((row) => row.cells.some((cell) => cell.content.text === "Keyboard"))).toBe(false);
+    expect(next.sourceKind).toBe("imported");
+  });
+
+  it("keeps surrounding data when the table is already user-edited", () => {
+    const edited = { ...createSampleTable(), sourceKind: "user" as const };
+    expect(shouldReplacePristineDemonstration(edited, 0, 0, [["A", "B"], ["1", "2"]])).toBe(false);
+    const next = pasteGrid(edited, 0, 0, [
+      ["SKU", "Name", "Price"],
+      ["001", "A & B", "$2"],
+    ]);
+    expect(next.columns).toHaveLength(4);
+    expect(next.rows[0]?.cells[3]?.content.text).toBe("Stock");
+  });
+
+  it("strips a UTF-8 BOM from CSV imports", () => {
+    const result = parseCsv("\uFEFFProduct,Price\nKeyboard,129");
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.rows[0]?.[0]).toBe("Product");
   });
 });

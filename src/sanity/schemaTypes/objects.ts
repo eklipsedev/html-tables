@@ -63,7 +63,14 @@ export const codeBlock = defineType({
           { title: "HTML", value: "html" },
           { title: "CSS", value: "css" },
           { title: "JavaScript", value: "javascript" },
+          { title: "TypeScript", value: "typescript" },
           { title: "JSON", value: "json" },
+          { title: "Markdown", value: "markdown" },
+          { title: "SQL", value: "sql" },
+          { title: "PHP", value: "php" },
+          { title: "Bash", value: "bash" },
+          { title: "XML", value: "xml" },
+          { title: "Plain text", value: "plaintext" },
         ],
       },
     }),
@@ -284,7 +291,25 @@ export const portableBody = defineType({
   of: [
     defineArrayMember({
       type: "block",
+      styles: [
+        { title: "Normal", value: "normal" },
+        { title: "Heading 2", value: "h2" },
+        { title: "Heading 3", value: "h3" },
+        { title: "Heading 4", value: "h4" },
+        { title: "Quote", value: "blockquote" },
+      ],
+      lists: [
+        { title: "Bullet", value: "bullet" },
+        { title: "Numbered", value: "number" },
+      ],
       marks: {
+        decorators: [
+          { title: "Strong", value: "strong" },
+          { title: "Emphasis", value: "em" },
+          { title: "Inline code", value: "code" },
+          { title: "Underline", value: "underline" },
+          { title: "Strike", value: "strike-through" },
+        ],
         annotations: [
           {
             name: "link",

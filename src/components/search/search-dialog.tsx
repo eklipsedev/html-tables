@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +17,8 @@ import { searchItems, type SearchItem } from "@/lib/search";
 export function SearchDialog({ items }: { items: SearchItem[] }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const results = useMemo(() => searchItems(query, items ?? []), [items, query]);
 
   useEffect(() => {
@@ -33,6 +35,7 @@ export function SearchDialog({ items }: { items: SearchItem[] }) {
   return (
     <>
       <Button
+        ref={triggerRef}
         type="button"
         variant="outline"
         size="sm"
@@ -46,7 +49,17 @@ export function SearchDialog({ items }: { items: SearchItem[] }) {
           ⌘K
         </kbd>
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          setActive(0);
+          if (!next) {
+            setQuery("");
+            window.setTimeout(() => triggerRef.current?.focus(), 0);
+          }
+        }}
+      >
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Search</DialogTitle>
@@ -55,18 +68,39 @@ export function SearchDialog({ items }: { items: SearchItem[] }) {
           <Input
             autoFocus
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActive(0);
+            }}
             placeholder="Search HTML Tables"
             data-testid="search-input"
+            onKeyDown={(event) => {
+              if (event.key === "ArrowDown") {
+                event.preventDefault();
+                setActive((index) => Math.min(index + 1, Math.max(results.length - 1, 0)));
+              }
+              if (event.key === "ArrowUp") {
+                event.preventDefault();
+                setActive((index) => Math.max(index - 1, 0));
+              }
+              if (event.key === "Escape") {
+                setOpen(false);
+              }
+              if (event.key === "Enter" && results[active]) {
+                event.preventDefault();
+                window.location.assign(results[active]!.href);
+              }
+            }}
           />
-          <ul className="max-h-72 space-y-1 overflow-auto">
-            {results.map((item) => (
+          <ul className="max-h-72 space-y-1 overflow-auto" role="listbox" aria-label="Search results">
+            {results.map((item, index) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-md px-2 py-2 hover:bg-muted"
+                  className={`block rounded-md px-2 py-2 hover:bg-muted ${index === active ? "bg-muted" : ""}`}
                   data-testid="search-result"
+                  aria-selected={index === active}
                 >
                   <span className="block text-sm font-medium">{item.title}</span>
                   <span className="block text-xs text-muted-foreground">

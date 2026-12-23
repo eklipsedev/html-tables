@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
@@ -9,6 +9,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
 
+  revalidateTag("sanity", "max");
+  revalidateTag("articles", "max");
   revalidatePath("/", "layout");
+  revalidatePath("/blog");
+  revalidatePath("/sitemap.xml");
   return NextResponse.json({ ok: true, revalidated: true });
 }

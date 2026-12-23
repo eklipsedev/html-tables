@@ -34,6 +34,11 @@ yarn-error.log*
 .env*
 !.env.example
 
+# Webflow HTML snapshots and generated import payloads
+/migrations/webflow-snapshot/*.html
+/migrations/webflow-snapshot/*.json
+/migrations/mcp-payloads/
+
 # playwright
 /test-results/
 /playwright-report/

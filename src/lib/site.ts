@@ -1,5 +1,6 @@
 export const SITE_ORIGIN = "https://www.htmltables.io";
 export const SITE_NAME = "HTML Tables";
+export const PRODUCTION_HOSTS = ["www.htmltables.io", "htmltables.io"] as const;
 
 export const implementedNav = {
   generator: { href: "/", label: "Generator" },
@@ -17,10 +18,22 @@ export const implementedNav = {
   privacy: { href: "/privacy-policy", label: "Privacy Policy" },
 } as const;
 
+export function hostnameFromHostHeader(host: string | null | undefined): string {
+  return (host ?? "").split(",")[0]?.trim().split(":")[0]?.toLowerCase() ?? "";
+}
+
+export function isPublicProductionHost(host: string | null | undefined): boolean {
+  const hostname = hostnameFromHostHeader(host);
+  return (PRODUCTION_HOSTS as readonly string[]).includes(hostname);
+}
+
 export function isProductionDeployment(): boolean {
   return process.env.VERCEL_ENV === "production";
 }
 
-export function shouldIndexSite(): boolean {
-  return isProductionDeployment();
+export function shouldIndexSite(host?: string | null): boolean {
+  if (host != null && host !== "") {
+    return isPublicProductionHost(host);
+  }
+  return false;
 }

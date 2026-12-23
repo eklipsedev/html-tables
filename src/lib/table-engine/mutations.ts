@@ -209,6 +209,24 @@ export function resizeTable(table: TableModel, columnCount: number, rowCount: nu
   return next;
 }
 
+export function isCompleteSpreadsheetGrid(grid: string[][]): boolean {
+  return grid.length >= 2 || (grid[0]?.length ?? 0) >= 2;
+}
+
+export function shouldReplacePristineDemonstration(
+  table: TableModel,
+  startRowIndex: number,
+  startColumnIndex: number,
+  grid: string[][],
+): boolean {
+  return (
+    table.sourceKind === "sample" &&
+    startRowIndex === 0 &&
+    startColumnIndex === 0 &&
+    isCompleteSpreadsheetGrid(grid)
+  );
+}
+
 export function pasteGrid(
   table: TableModel,
   startRowIndex: number,

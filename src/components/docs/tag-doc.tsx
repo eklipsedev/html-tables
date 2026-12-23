@@ -61,7 +61,9 @@ export async function TagDoc({
           HTML <span className="font-mono text-brand-dark">{formatTagName(doc.slug)}</span> Tag
         </span>
       </h1>
-      <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">{doc.definition}</p>
+      <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
+        {doc.directorySummary || TAG_SUMMARIES[doc.slug as TagSlug] || doc.definition}
+      </p>
 
       <section id="definition" className="scroll-mt-24 mt-10">
         <h2 className="text-[22px] font-semibold tracking-tight text-foreground">Definition</h2>
@@ -77,6 +79,7 @@ export async function TagDoc({
           <TableAnatomy
             initial={current ?? "table"}
             compact
+            currentSlug={doc.slug}
             summaries={Object.fromEntries(publishedSlugs.map((slug) => [slug, TAG_SUMMARIES[slug as TagSlug]]))}
           />
         </div>

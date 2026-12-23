@@ -92,6 +92,14 @@ export type ExportPreferences = {
   includeAttribution: boolean;
 };
 
+export type TableSourceKind =
+  | "sample"
+  | "blank"
+  | "user"
+  | "restored"
+  | "imported"
+  | "example";
+
 export type TableModel = {
   version: typeof TABLE_MODEL_VERSION;
   id: string;
@@ -104,6 +112,7 @@ export type TableModel = {
   hasFooter: boolean;
   styles: TableStyles;
   export: ExportPreferences;
+  sourceKind: TableSourceKind;
 };
 
 export type GridPaste = {

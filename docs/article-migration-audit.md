@@ -2,7 +2,8 @@
 
 Date: 2026-12-23  
 Live site: https://www.htmltables.io/  
-This document is for the article editorial phase. It does not migrate or publish production content.
+Hosted Studio: https://html-tables.sanity.studio/  
+Sanity project `e93yncch` / dataset `production` now has all 12 published Webflow articles, author, categories, and homepage featured refs.
 
 ## Content sources in this repository
 
@@ -76,9 +77,25 @@ The extended article schema now covers:
 
 Fixture helper `guide()` previously prepended `description` as the first body paragraph while the template also rendered the excerpt. That local duplication is fixed. If production Sanity documents repeat the excerpt as the first Portable Text paragraph, remove it during the editorial pass—do not strip first paragraphs automatically.
 
-## What could not be verified
+## Import completed (2026-12-23)
 
-- No local Webflow CSV/JSON export was present
-- Production Sanity article bodies were not read or modified
-- Exact original images, captions, and YouTube embed IDs were not copied
-- Commenting, ads, and newsletter modules on the live blog are out of scope
+Public HTML from `https://www.htmltables.io/blog/{slug}` was converted to Portable Text with `@portabletext/block-tools`.
+
+| Check | Result |
+| --- | --- |
+| Published `article` documents | 12 |
+| `codeBlock` objects | 92 |
+| `comparisonTable` objects | 53 |
+| `callout` objects | 18 |
+| Inline `imageWithAlt` blocks | 2 (JavaScript article screenshots uploaded to Sanity) |
+| Homepage featured | beginners guide, sticky header, merge cells |
+
+Ads, email signup, and Webflow chrome were stripped. Nested-table previews flatten to cell text. Some snippets still use `language: html` when the Webflow embed labeled the fence HTML even though the contents are PHP or mixed. The YouTube article stores iframe examples as code blocks, matching the original tutorial.
+
+Rerun locally with `pnpm migrate:webflow-articles:prepare`. Direct dataset writes require a token for project `e93yncch`; the local Sanity CLI session was a different account.
+
+## Remaining editorial notes
+
+- Preserve the Webflow typo in “How to Make an HMTL Table With Rounded Corners” unless you want a title fix
+- Nested tables do not survive as nested HTML in comparison tables
+- Staging Next.js still needs a deploy to show these documents on `/blog`

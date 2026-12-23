@@ -10,11 +10,20 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "audit:migration": "node scripts/audit-migration.mjs",
+    "audit:prelaunch": "node scripts/audit-prelaunch.mjs",
+    "sanity:schema:deploy": "sanity schema deploy",
+    "sanity:studio:deploy": "sanity deploy --yes --external --url https://html-tables-alpha-bay.vercel.app/studio",
+    "migrate:webflow-articles": "sanity exec scripts/migrate-webflow-articles.mjs --with-user-token",
+    "migrate:webflow-articles:prepare": "node scripts/migrate-webflow-articles.mjs --prepare-only"
   },
   "dependencies": {
+    "@portabletext/block-tools": "^6.0.11",
     "@portabletext/react": "^8.0.3",
+    "@sanity/client": "^8.18.0",
     "@sanity/image-url": "^2.2.0",
+    "@sanity/schema": "^7.1.0",
     "@sanity/vision": "^7.1.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
