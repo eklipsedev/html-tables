@@ -2,11 +2,15 @@ import Link from "next/link";
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
 import { highlightCode } from "@/lib/highlight";
 import { uniqueHeadingId } from "@/lib/heading-id";
+import { portableBlockText } from "@/lib/article-toc";
 import { shouldShowLineNumbers } from "@/lib/line-highlights";
 import type { CalloutTone, PortableBlock } from "@/lib/content/types";
 import { CodeBlockView } from "./code-block";
 import { EditorialCallout } from "./editorial-callout";
 import { ClickToLoadVideo } from "./click-to-load-video";
+import { ArticleHeading } from "./article-heading";
+import { ArticleImage } from "./article-image";
+import { ProductCta } from "./product-cta";
 import { CodeExampleClient } from "@/components/docs/code-example-client";
 import { resolveInteractiveExample, type ResolvedExample } from "@/lib/content/resolve-example";
 
@@ -25,11 +29,8 @@ async function prepareBlocks(blocks: PortableBlock[]): Promise<PreparedBlock[]> 
   const prepared: PreparedBlock[] = [];
   for (const block of blocks) {
       if (block._type === "block" && (block.style === "h2" || block.style === "h3")) {
-        const children = Array.isArray(block.children) ? block.children : [];
-        const text = children
-          .map((child) => (isRecord(child) && typeof child.text === "string" ? child.text : ""))
-          .join("");
-        prepared.push({ ...block, headingId: uniqueHeadingId(text, used) });
+        const text = portableBlockText(block);
+        prepared.push({ ...block, headingId: uniqueHeadingId(text, used, typeof block.headingId === "string" ? block.headingId : undefined) });
         continue;
       }
       if (block._type === "interactiveExample") {
@@ -84,17 +85,56 @@ function headingIdFrom(value: unknown, fallback?: string): string | undefined {
   return fallback;
 }
 
+const inlineMarks: PortableTextComponents["marks"] = {
+  code: ({ children }) => <code className="inline-code">{children}</code>,
+  underline: ({ children }) => <u>{children}</u>,
+  "strike-through": ({ children }) => <s>{children}</s>,
+  link: ({ children, value }) => {
+    const href = hrefFromMark(value);
+    const external = href.startsWith("http");
+    return (
+      <a href={href} rel={external ? "noreferrer" : undefined}>
+        {children}
+      </a>
+    );
+  },
+  internalLink: ({ children, value }) => {
+    const href = hrefFromMark(value);
+    if (!href || href === "#") return <>{children}</>;
+    return <Link href={href}>{children}</Link>;
+  },
+};
+
+const nestedComponents: PortableTextComponents = {
+  block: {
+    normal: ({ children }) => <p>{children}</p>,
+  },
+  list: {
+    bullet: ({ children }) => <ul>{children}</ul>,
+    number: ({ children }) => <ol>{children}</ol>,
+  },
+  marks: inlineMarks,
+};
+
+function CalloutRichText({ value, fallback }: { value: unknown; fallback?: unknown }) {
+  if (Array.isArray(value) && value.length > 0) {
+    return <PortableText value={value} components={nestedComponents} />;
+  }
+  if (typeof fallback === "string" && fallback.trim()) return <p>{fallback}</p>;
+  return null;
+}
+
 const components: PortableTextComponents = {
   block: {
     h2: ({ children, value }) => (
-      <h2 id={headingIdFrom(value, value._key)} className="scroll-mt-24">
+      <ArticleHeading as="h2" id={headingIdFrom(value, value._key)}>
         {children}
-      </h2>
+      </ArticleHeading>
     ),
     h3: ({ children, value }) => (
-      <h3 id={headingIdFrom(value, value._key)} className="scroll-mt-24">
+      <ArticleHeading as="h3" id={headingIdFrom(value, value._key)}>
         {children}
-      </h3>
+      </ArticleHeading>
     ),
     h4: ({ children }) => <h4>{children}</h4>,
     normal: ({ children }) => <p>{children}</p>,
@@ -104,25 +144,7 @@ const components: PortableTextComponents = {
     bullet: ({ children }) => <ul>{children}</ul>,
     number: ({ children }) => <ol>{children}</ol>,
   },
-  marks: {
-    code: ({ children }) => <code className="inline-code">{children}</code>,
-    underline: ({ children }) => <u>{children}</u>,
-    "strike-through": ({ children }) => <s>{children}</s>,
-    link: ({ children, value }) => {
-      const href = hrefFromMark(value);
-      const external = href.startsWith("http");
-      return (
-        <a href={href} rel={external ? "noreferrer" : undefined}>
-          {children}
-        </a>
-      );
-    },
-    internalLink: ({ children, value }) => {
-      const href = hrefFromMark(value);
-      if (!href || href === "#") return <>{children}</>;
-      return <Link href={href}>{children}</Link>;
-    },
-  },
+  marks: inlineMarks,
   types: {
     codeBlock: ({ value }) => {
       const code = typeof value.code === "string" ? value.code : "";
@@ -140,23 +162,29 @@ const components: PortableTextComponents = {
         />
       );
     },
-    callout: ({ value }) => (
+    callout: ({ value }) =>
+      value.tone === "generator" ? (
+        <ProductCta
+          heading={typeof value.heading === "string" ? value.heading : undefined}
+          text={typeof value.text === "string" ? value.text : undefined}
+        />
+      ) : (
       <EditorialCallout tone={typeof value.tone === "string" ? (value.tone as CalloutTone) : "note"} heading={typeof value.heading === "string" ? value.heading : undefined}>
-        {typeof value.text === "string" ? value.text : null}
+        <CalloutRichText value={value.body} fallback={value.text} />
       </EditorialCallout>
-    ),
+      ),
     interactiveExample: ({ value }) => {
       const example = isRecord(value) ? value.example : null;
       if (!example || !isRecord(example) || typeof example.html !== "string") return null;
       return <CodeExampleClient {...(example as ResolvedExample)} />;
     },
     generatorCta: ({ value }) => (
-      <EditorialCallout tone="generator" heading={typeof value.heading === "string" ? value.heading : "Generator"}>
-        {typeof value.text === "string" ? <p>{value.text}</p> : null}
-        <Link href="/" className="mt-2 inline-block">
-          Open the generator
-        </Link>
-      </EditorialCallout>
+      <ProductCta
+        heading={typeof value.heading === "string" ? value.heading : undefined}
+        text={typeof value.text === "string" ? value.text : undefined}
+        href={typeof value.href === "string" && value.href ? value.href : "/#generator"}
+        label={typeof value.primaryLabel === "string" && value.primaryLabel ? `${value.primaryLabel.replace(/→$/, "").trim()} →` : undefined}
+      />
     ),
     commonMistake: ({ value }) => (
       <EditorialCallout tone="mistake" heading={typeof value.title === "string" ? value.title : "Common mistake"}>
@@ -197,13 +225,14 @@ const components: PortableTextComponents = {
     imageWithAlt: ({ value }) => {
       const url = typeof value.url === "string" ? value.url : "";
       if (!url) return null;
-      const alt = typeof value.alt === "string" ? value.alt : "";
       return (
-        <figure>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={url} alt={alt} />
-          {typeof value.caption === "string" ? <figcaption>{value.caption}</figcaption> : null}
-        </figure>
+        <ArticleImage
+          url={url}
+          alt={typeof value.alt === "string" ? value.alt : ""}
+          caption={typeof value.caption === "string" ? value.caption : undefined}
+          width={typeof value.width === "number" ? value.width : undefined}
+          height={typeof value.height === "number" ? value.height : undefined}
+        />
       );
     },
     videoEmbed: ({ value }) => {
@@ -222,22 +251,11 @@ const components: PortableTextComponents = {
 export async function PortableTextBody({ value }: { value: PortableBlock[] }) {
   const prepared = await prepareBlocks(value);
   return (
-    <div className="article-prose">
+    <div className="article-prose" id="article-body">
       <PortableText value={prepared} components={components} />
     </div>
   );
 }
 
-export function portableHeadings(blocks: PortableBlock[]): Array<{ id: string; text: string; level: 2 | 3 }> {
-  const used = new Set<string>();
-  return blocks.flatMap((block) => {
-    if (block._type !== "block" || (block.style !== "h2" && block.style !== "h3")) return [];
-    const children = Array.isArray(block.children) ? block.children : [];
-    const text = children
-      .map((child) => (isRecord(child) && typeof child.text === "string" ? child.text : ""))
-      .join("");
-    return [{ id: uniqueHeadingId(text, used), text, level: block.style === "h3" ? 3 : 2 }];
-  });
-}
-
+export { portableHeadings } from "@/lib/article-toc";
 export { articlePlainText, readingTimeFromText } from "@/lib/reading-time";

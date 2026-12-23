@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { GeneratorApp } from "@/components/generator/generator-app";
+import { JsonLd } from "@/components/seo/json-ld";
 import { converters, getConverter } from "@/lib/content/reference";
+import { converterJsonLd } from "@/lib/json-ld";
 import { DEFAULT_IMPORT_LIMITS } from "@/lib/table-engine";
 import { createMetadata } from "@/lib/seo";
 
@@ -31,6 +33,7 @@ export default async function ConvertPage({ params }: { params: Promise<{ slug: 
 
   return (
     <main className="site-wrap flex w-full flex-1 flex-col gap-5 py-4 md:gap-8 md:py-6">
+      <JsonLd data={converterJsonLd(doc)} />
       <section className="max-w-3xl space-y-1.5 md:space-y-2">
         <p className="eyebrow">Convert</p>
         <h1 className="text-[28px] font-semibold tracking-[-0.03em] sm:text-[32px]" data-testid="converter-title">

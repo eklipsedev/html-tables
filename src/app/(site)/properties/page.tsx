@@ -11,7 +11,8 @@ import { cssProperties } from "@/lib/content/reference";
 import { createMetadata } from "@/lib/seo";
 import { implementedNav, SITE_ORIGIN } from "@/lib/site";
 
-const DESCRIPTION = "CSS properties commonly used to style HTML tables: color, type, alignment, and wrapping.";
+const DESCRIPTION =
+  "CSS properties commonly used to style HTML tables, including background-color, font-size, vertical-align, and white-space, with examples you can copy.";
 
 export const metadata = createMetadata({
   title: "CSS Properties for HTML Tables | HTML Tables",
@@ -37,7 +38,6 @@ export default async function PropertiesPage() {
         crumbs={[{ label: "Home", href: "/" }, { label: "CSS Properties" }]}
         eyebrow="Developer reference"
         title="CSS Properties"
-        token="CSS"
         description={
           <>
             Review {cssProperties.length} CSS properties that control how HTML tables look and behave.

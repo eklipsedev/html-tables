@@ -106,6 +106,33 @@ export const article = defineType({
     defineField({ name: "featuredImage", type: "imageWithAlt", description: "Optional article image. Omit generic stock photography." }),
     defineField({ name: "body", type: "portableBody" }),
     defineField({
+      name: "tocLabels",
+      title: "Shorter table of contents labels",
+      type: "array",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "tocLabel",
+          fields: [
+            defineField({
+              name: "heading",
+              type: "string",
+              description: "Exact article heading text.",
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "label",
+              type: "string",
+              description: "Shorter On this page label. Do not truncate with an ellipsis.",
+              validation: (rule) => rule.required(),
+            }),
+          ],
+          preview: { select: { title: "label", subtitle: "heading" } },
+        }),
+      ],
+      description: "Optional. Existing articles render without this field.",
+    }),
+    defineField({
       name: "related",
       title: "Related articles",
       type: "array",

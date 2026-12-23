@@ -9,10 +9,11 @@ import { readingTimeMinutes } from "@/lib/reading-time";
 import { createMetadata } from "@/lib/seo";
 import { implementedNav, SITE_ORIGIN } from "@/lib/site";
 
-const DESCRIPTION = "Practical guides for creating semantic, accessible, and well-styled HTML tables.";
+const DESCRIPTION =
+  "Practical HTML table guides covering semantic markup, CSS, accessibility, sticky headers, borders, and using the generator.";
 
 export const metadata = createMetadata({
-  title: "Blog — HTML Tables",
+  title: "HTML Table Guides and Tutorials",
   description: DESCRIPTION,
   path: "/blog",
 });
@@ -35,7 +36,6 @@ export default async function BlogPage() {
         crumbs={[{ label: "Home", href: "/" }, { label: "Blog and Guides" }]}
         eyebrow="Learn"
         title="Blog and Guides"
-        token="HTML"
         description={
           <>
             {articles.length} articles on HTML table structure, CSS, accessibility, and the generator.

@@ -10,7 +10,15 @@ import { GeneratorApp } from "@/components/generator/generator-app";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getFeaturedArticles } from "@/lib/content/provider";
 import { faqs } from "@/lib/content/reference";
-import { SITE_ORIGIN } from "@/lib/site";
+import { webApplicationJsonLd } from "@/lib/json-ld";
+import { createMetadata } from "@/lib/seo";
+
+export const metadata = createMetadata({
+  title: "HTML Table Generator — Build and Style Tables",
+  description:
+    "Create, customize, and export responsive HTML tables. Paste data from Excel or Google Sheets, import a CSV, or start from scratch.",
+  path: "/",
+});
 
 export default async function HomePage() {
   const articles = await getFeaturedArticles();
@@ -18,16 +26,9 @@ export default async function HomePage() {
   return (
     <main className="flex w-full flex-1 flex-col">
       <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "WebApplication",
-          name: "HTML Tables",
-          url: SITE_ORIGIN,
-          applicationCategory: "DeveloperApplication",
-          operatingSystem: "Any",
-          description:
-            "Create, customize, and export responsive HTML tables. Paste data from Excel or Google Sheets, import a CSV, or start from scratch.",
-        }}
+        data={webApplicationJsonLd(
+          "Create, customize, and export responsive HTML tables. Paste data from Excel or Google Sheets, import a CSV, or start from scratch.",
+        )}
       />
       <div className="site-wrap">
         <HeroIntro />

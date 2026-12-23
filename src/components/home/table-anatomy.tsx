@@ -85,8 +85,8 @@ export function ReferenceExplorer({
   }
 
   return (
-    <div className="section-body grid items-start gap-8 lg:grid-cols-[minmax(0,0.55fr)_minmax(0,0.45fr)] lg:gap-10">
-      <div className="space-y-6">
+    <div className="section-body overflow-hidden rounded-lg border border-border bg-white lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.95fr)]">
+      <div className="divide-y divide-border px-5 md:px-6">
         <ReferenceGroup title="HTML Elements" href={tagsHref}>
           {elements.map((item) => (
             <CodeTermLink
@@ -119,7 +119,9 @@ export function ReferenceExplorer({
           ))}
         </ReferenceGroup>
       </div>
-      <InteractiveTableAnatomy highlight={highlight} />
+      <div className="flex items-center border-t border-border bg-[#f7f8fa] p-4 md:p-5 lg:border-t-0 lg:border-l">
+        <InteractiveTableAnatomy highlight={highlight} />
+      </div>
     </div>
   );
 }
@@ -134,14 +136,14 @@ function ReferenceGroup({
   children: ReactNode;
 }) {
   return (
-    <div>
-      <div className="flex items-baseline justify-between gap-4">
-        <h3 className="text-[18px] font-semibold">{title}</h3>
-        <Link href={href} className="text-[13px] font-medium text-brand-dark hover:underline">
+    <div className="py-5 first:pt-5 last:pb-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="text-[16px] font-semibold tracking-tight">{title}</h3>
+        <Link href={href} className="shrink-0 text-[13px] font-medium text-brand-dark hover:underline">
           View all →
         </Link>
       </div>
-      <div className="mt-2.5 flex flex-wrap gap-2">{children}</div>
+      <div className="mt-3 flex flex-wrap gap-2">{children}</div>
     </div>
   );
 }

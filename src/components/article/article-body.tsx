@@ -1,5 +1,6 @@
 import type { Article, ArticleBlock } from "@/lib/content/types";
 import { InteractiveCodeExample } from "@/components/docs/interactive-code-example";
+import { ArticleHeading } from "./article-heading";
 import { CodeBlock } from "./code-block";
 import { EditorialCallout } from "./editorial-callout";
 import { PortableTextBody } from "./portable-text";
@@ -22,9 +23,9 @@ export async function ArticleBody({
         case "heading": {
           const Tag = block.level === 2 ? "h2" : "h3";
           return (
-            <Tag key={index} id={block.id} className="scroll-mt-24">
+            <ArticleHeading key={index} as={Tag} id={block.id}>
               {block.text}
-            </Tag>
+            </ArticleHeading>
           );
         }
         case "callout":
@@ -61,5 +62,9 @@ export async function ArticleBody({
     }),
   );
 
-  return <div className="article-prose">{nodes}</div>;
+  return (
+    <div className="article-prose" id="article-body">
+      {nodes}
+    </div>
+  );
 }

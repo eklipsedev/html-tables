@@ -90,7 +90,7 @@ export function CodeExampleClient({
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[#f7f8fa] px-3 py-2">
         <div className="min-w-0">
-          {title ? <h3 className="text-sm font-semibold">{title}</h3> : null}
+          {title ? <p className="text-sm font-semibold text-foreground">{title}</p> : null}
           {description ? <p className="text-[12px] text-muted-foreground">{description}</p> : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">

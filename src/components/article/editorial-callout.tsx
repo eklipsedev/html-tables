@@ -1,46 +1,40 @@
-import { AlertTriangle, Info, Lightbulb, Shield, Table2, XCircle } from "lucide-react";
+import { Accessibility, AlertTriangle, CircleAlert, Info, Lightbulb } from "lucide-react";
 import { cn } from "cn";
 import type { CalloutTone } from "@/lib/content/types";
 
 const tones: Record<
-  CalloutTone,
+  Exclude<CalloutTone, "generator">,
   { label: string; icon: typeof Info; className: string; iconClass: string }
 > = {
   tip: {
     label: "Tip",
     icon: Lightbulb,
-    className: "border-emerald-200/80 bg-emerald-50/80",
+    className: "border-emerald-200/90 bg-emerald-50/70",
     iconClass: "text-emerald-800",
   },
   note: {
     label: "Note",
     icon: Info,
-    className: "border-sky-200/80 bg-sky-50/70",
+    className: "border-sky-200/90 bg-sky-50/70",
     iconClass: "text-sky-800",
   },
   warning: {
     label: "Warning",
     icon: AlertTriangle,
-    className: "border-amber-200 bg-amber-50",
+    className: "border-amber-200 bg-amber-50/80",
     iconClass: "text-amber-800",
   },
   mistake: {
     label: "Common mistake",
-    icon: XCircle,
-    className: "border-red-200/80 bg-red-50/80",
+    icon: CircleAlert,
+    className: "border-red-200/90 bg-red-50/80",
     iconClass: "text-brand-dark",
   },
   accessibility: {
     label: "Accessibility",
-    icon: Shield,
-    className: "border-violet-200/80 bg-violet-50/70",
+    icon: Accessibility,
+    className: "border-violet-200/90 bg-violet-50/70",
     iconClass: "text-violet-800",
-  },
-  generator: {
-    label: "Generator",
-    icon: Table2,
-    className: "border-brand/30 bg-brand-soft",
-    iconClass: "text-brand-dark",
   },
 };
 
@@ -53,18 +47,23 @@ export function EditorialCallout({
   heading?: string;
   children: React.ReactNode;
 }) {
-  const config = tones[(tone as CalloutTone) in tones ? (tone as CalloutTone) : "note"];
+  const resolved = (tone === "generator" ? "tip" : tone) as keyof typeof tones;
+  const config = tones[resolved] ?? tones.note;
   const Icon = config.icon;
+  const title = heading || config.label;
+  const body =
+    typeof children === "string" || typeof children === "number" ? <p>{children}</p> : children;
+
   return (
     <aside
-      className={cn("my-6 flex gap-3 rounded-lg border px-5 py-4 text-[15px] leading-7", config.className)}
+      className={cn("article-callout", config.className)}
       data-testid="editorial-callout"
     >
-      <Icon className={cn("mt-0.5 size-4 shrink-0", config.iconClass)} aria-hidden="true" />
-      <div className="min-w-0">
-        <p className="font-medium text-foreground">{heading || config.label}</p>
-        <div className="mt-1 text-secondary-foreground">{children}</div>
+      <div className="article-callout__header">
+        <Icon className={cn("article-callout__icon", config.iconClass)} aria-hidden="true" />
+        <p className="article-callout__title">{title}</p>
       </div>
+      {body ? <div className="article-callout__body">{body}</div> : null}
     </aside>
   );
 }

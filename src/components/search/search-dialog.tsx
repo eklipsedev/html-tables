@@ -42,7 +42,7 @@ export function SearchDialog({ items, variant = "header" }: { items: SearchItem[
         className={
           variant === "menu"
             ? "h-11 w-full justify-start gap-2 rounded-md border-border bg-white px-3 text-[13px] text-muted-foreground hover:text-foreground"
-            : "size-11 gap-2 rounded-md border-border bg-white px-0 text-[13px] text-muted-foreground hover:text-foreground sm:h-9 sm:w-auto sm:px-3 lg:size-auto"
+            : "size-11 gap-2 rounded-md border-border bg-white px-0 text-[13px] text-muted-foreground hover:text-foreground sm:h-8 sm:w-auto sm:px-3"
         }
         onClick={() => setOpen(true)}
         data-testid={variant === "menu" ? "search-button-menu" : "search-button"}

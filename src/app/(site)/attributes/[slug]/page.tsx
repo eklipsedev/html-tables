@@ -3,8 +3,10 @@ import { EditorialLayout } from "@/components/content/editorial-layout";
 import { ReferenceArticle } from "@/components/content/reference-article";
 import { ReferenceNav } from "@/components/docs/reference-nav";
 import { HomeCta } from "@/components/home/home-cta";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getHtmlAttribute, htmlAttributes } from "@/lib/content/reference";
-import { createMetadata } from "@/lib/seo";
+import { referenceTechArticleJsonLd } from "@/lib/json-ld";
+import { createMetadata, referenceMetaDescription } from "@/lib/seo";
 
 export function generateStaticParams() {
   return htmlAttributes.map((item) => ({ slug: item.slug }));
@@ -16,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!doc) return {};
   return createMetadata({
     title: `${doc.title} — HTML Tables`,
-    description: doc.description,
+    description: referenceMetaDescription(doc),
     path: `/attributes/${doc.slug}`,
   });
 }
@@ -29,6 +31,7 @@ export default async function AttributePage({ params }: { params: Promise<{ slug
 
   return (
     <main className="flex w-full flex-1 flex-col">
+      <JsonLd data={referenceTechArticleJsonLd(doc, currentHref)} />
       <EditorialLayout
         browseLabel="Browse HTML Attributes"
         sidebar={

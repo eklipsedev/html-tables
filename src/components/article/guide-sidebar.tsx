@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "cn";
@@ -15,38 +15,83 @@ export function GuideSidebar({
   currentHref: string;
 }) {
   const groups = groupArticlesByCategory(articles);
+  const currentCategory = useMemo(
+    () => groups.find((group) => group.articles.some((article) => `/blog/${article.slug}` === currentHref))?.category.slug,
+    [groups, currentHref],
+  );
+  const [openSlugs, setOpenSlugs] = useState<Set<string>>(() => {
+    const initial = new Set<string>();
+    if (currentCategory) initial.add(currentCategory);
+    if (groups.length <= 2) groups.forEach((group) => initial.add(group.category.slug));
+    return initial;
+  });
+  const [seenCategory, setSeenCategory] = useState(currentCategory);
+  if (currentCategory && currentCategory !== seenCategory) {
+    setSeenCategory(currentCategory);
+    if (!openSlugs.has(currentCategory)) {
+      const next = new Set(openSlugs);
+      next.add(currentCategory);
+      setOpenSlugs(next);
+    }
+  }
   const activeRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: "nearest" });
+    const node = activeRef.current;
+    const container = node?.closest(".docs-aside");
+    if (!node) return;
+    if (container instanceof HTMLElement) {
+      const containerRect = container.getBoundingClientRect();
+      const nodeRect = node.getBoundingClientRect();
+      if (nodeRect.bottom > containerRect.bottom) {
+        container.scrollTop += nodeRect.bottom - containerRect.bottom + 8;
+      } else if (nodeRect.top < containerRect.top) {
+        container.scrollTop -= containerRect.top - nodeRect.top + 8;
+      }
+      return;
+    }
+    node.scrollIntoView({ block: "nearest" });
   }, [currentHref]);
 
   return (
-    <nav aria-label="Blog guides" className="text-[13px]" data-testid="docs-sidebar">
+    <nav aria-label="Blog guides" className="guide-sidebar" data-testid="docs-sidebar">
       <Link
         href="/blog"
         className={cn(
-          "mb-4 inline-flex items-center gap-1.5 font-medium hover:text-brand-dark",
+          "mb-5 inline-flex items-center gap-1.5 text-[13.5px] font-medium hover:text-brand-dark",
           currentHref === "/blog" ? "text-brand-dark" : "text-foreground",
         )}
       >
         <ArrowLeft className="size-3.5" aria-hidden="true" />
         All guides
       </Link>
-      <div className="space-y-4">
+      <div className="space-y-5">
         {groups.map((group) => {
-          const containsCurrent = group.articles.some((article) => `/blog/${article.slug}` === currentHref);
+          const open = openSlugs.has(group.category.slug);
           return (
-            <details key={group.category.slug} className="group/cat" open={containsCurrent || groups.length <= 2}>
-              <summary className="cursor-pointer list-none font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase [&::-webkit-details-marker]:hidden">
+            <details
+              key={group.category.slug}
+              className="group/cat"
+              open={open}
+              onToggle={(event) => {
+                const nextOpen = event.currentTarget.open;
+                setOpenSlugs((current) => {
+                  const next = new Set(current);
+                  if (nextOpen) next.add(group.category.slug);
+                  else next.delete(group.category.slug);
+                  return next;
+                });
+              }}
+            >
+              <summary className="guide-sidebar__summary">
                 <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden="true" className="text-[10px] group-open/cat:rotate-90">
+                  <span aria-hidden="true" className="text-[10px] text-muted-foreground group-open/cat:rotate-90">
                     ▸
                   </span>
                   {group.category.title}
                 </span>
               </summary>
-              <ul className="mt-1 space-y-0.5">
+              <ul className="mt-2 space-y-0.5">
                 {group.articles.map((article) => {
                   const href = `/blog/${article.slug}`;
                   const active = href === currentHref;
@@ -56,12 +101,7 @@ export function GuideSidebar({
                         ref={active ? activeRef : undefined}
                         href={href}
                         aria-current={active ? "page" : undefined}
-                        className={cn(
-                          "relative block rounded-md py-1.5 pr-2 pl-3",
-                          active
-                            ? "bg-brand-soft font-medium text-brand-dark before:absolute before:inset-y-1 before:left-0 before:w-0.5 before:rounded-full before:bg-brand"
-                            : "text-secondary-foreground hover:bg-muted",
-                        )}
+                        className={cn("guide-sidebar__link", active && "guide-sidebar__link--active")}
                       >
                         {article.title}
                       </Link>

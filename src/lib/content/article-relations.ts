@@ -8,10 +8,8 @@ export function adjacentArticles(
   const inCategory = sortArticlesEditorially(
     articles.filter((article) => article.slug !== current.slug && article.category?.slug && article.category.slug === current.category?.slug),
   );
-  const sequence =
-    inCategory.length > 0
-      ? sortArticlesEditorially([current, ...inCategory])
-      : sortArticlesEditorially(articles);
+  if (inCategory.length === 0) return { previous: null, next: null };
+  const sequence = sortArticlesEditorially([current, ...inCategory]);
   const index = sequence.findIndex((article) => article.slug === current.slug);
   if (index < 0) return { previous: null, next: null };
   return {
@@ -41,13 +39,6 @@ export function relatedArticles(
   if (picked.length < limit && current.category?.slug) {
     for (const article of sortArticlesEditorially(articles)) {
       if (article.category?.slug === current.category.slug) take(article);
-      if (picked.length >= limit) break;
-    }
-  }
-
-  if (picked.length < limit) {
-    for (const article of sortArticlesEditorially(articles)) {
-      take(article);
       if (picked.length >= limit) break;
     }
   }

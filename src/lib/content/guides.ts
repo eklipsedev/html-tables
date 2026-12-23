@@ -38,6 +38,9 @@ function guide(
     for (const paragraph of section.paragraphs) {
       body.push({ type: "paragraph", text: paragraph });
     }
+    if (section.example) {
+      body.push({ type: "example", ...section.example });
+    }
     if (section.code) {
       body.push({
         type: "code",
@@ -49,9 +52,6 @@ function guide(
     }
     if (section.callout) {
       body.push({ type: "callout", ...section.callout });
-    }
-    if (section.example) {
-      body.push({ type: "example", ...section.example });
     }
   }
   const author = defaultArticleAuthor();
@@ -92,6 +92,11 @@ export const remainingGuides: Article[] = [
         paragraphs: [
           "Wrap the grid in table, put column labels in thead with th cells, and keep data rows in tbody. A caption gives the table an accessible name.",
         ],
+        example: {
+          exampleId: "product-inventory",
+          title: "A basic HTML table",
+          description: "Preview the markup, then copy the HTML or open it in the generator.",
+        },
         code: {
           language: "html",
           code: `<table>
@@ -116,9 +121,18 @@ export const remainingGuides: Article[] = [
         paragraphs: [
           "Add a header row, avoid empty header cells, and wrap wide tables in a horizontally scrollable container on small screens. The generator on this site exports that structure for you.",
         ],
+        callout: {
+          tone: "tip",
+          heading: "Keep layout out of tables",
+          text: "Use CSS Grid or Flexbox for page layout. Tables describe relationships between data, not the structure of a homepage.",
+        },
       },
     ],
-    { relatedSlugs: ["creating-a-sticky-header-for-html-tables", "html-table-borders"], relatedTagSlugs: ["table"] },
+    {
+      relatedSlugs: ["creating-a-sticky-header-for-html-tables", "html-table-borders"],
+      relatedTagSlugs: ["table", "caption", "th"],
+      relatedPropertySlugs: ["background-color"],
+    },
   ),
   guide(
     "can-i-learn-javascript-without-html-and-css",

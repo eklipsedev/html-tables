@@ -1,0 +1,27 @@
+{
+  "title": "HTML Tables — A Beginner's Guide",
+  "description": "Learn how to create, style, and customize HTML tables with practical examples, accessible markup, and responsive layouts.",
+  "updatedAt": "2026-12-23T22:00:00.000Z",
+  "seo": {
+    "title": "HTML Tables — A Beginner's Guide — HTML Tables",
+    "description": "Learn how to create, style, and customize HTML tables with practical examples, accessible markup, and responsive layouts.",
+    "canonicalPath": "/blog/beginners-guide-to-html-tables"
+  },
+  "related": [
+    {
+      "_type": "reference",
+      "_ref": "article-creating-a-sticky-header-for-html-tables",
+      "_key": "9a5c03dc615d"
+    },
+    {
+      "_type": "reference",
+      "_ref": "article-html-table-borders",
+      "_key": "33da7cc7ccb7"
+    },
+    {
+      "_type": "reference",
+      "_ref": "article-how-to-merge-cells-in-html-tables",
+      "_key": "e7e63e048ea3"
+    }
+  ]
+}

@@ -1,83 +1,147 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "cn";
+import {
+  activeTocSectionId,
+  groupTocSections,
+  shouldShowArticleToc,
+  type ArticleTocItem,
+} from "@/lib/article-toc";
 
-export type TocItem = { id: string; text: string; level?: 2 | 3 };
+export type TocItem = ArticleTocItem | { id: string; text: string; label?: string; level?: 2 | 3 };
+
+function normalize(items: TocItem[]): ArticleTocItem[] {
+  return items.map((item) => ({
+    id: item.id,
+    text: item.text,
+    label: "label" in item && item.label ? item.label : item.text,
+    level: item.level === 3 ? 3 : 2,
+  }));
+}
+
+function scrollChildIntoContainer(container: HTMLElement, child: HTMLElement) {
+  const containerRect = container.getBoundingClientRect();
+  const childRect = child.getBoundingClientRect();
+  if (childRect.bottom > containerRect.bottom) {
+    container.scrollTop += childRect.bottom - containerRect.bottom + 8;
+  } else if (childRect.top < containerRect.top) {
+    container.scrollTop -= containerRect.top - childRect.top + 8;
+  }
+}
 
 export function DocsToc({
   items,
   promo,
+  minimumSections = 2,
 }: {
   items: TocItem[];
   promo?: ReactNode;
+  minimumSections?: number;
 }) {
-  const [active, setActive] = useState(items[0]?.id ?? "");
+  const normalized = useMemo(() => normalize(items), [items]);
+  const showToc = shouldShowArticleToc(normalized, minimumSections);
+  const sections = useMemo(() => groupTocSections(normalized), [normalized]);
+  const [active, setActive] = useState(normalized[0]?.id ?? "");
+  const navRef = useRef<HTMLElement>(null);
+  const activeRef = useRef<HTMLAnchorElement>(null);
+  const expandedId = activeTocSectionId(normalized, active);
 
   useEffect(() => {
-    if (items.length === 0) return;
-    const headings = items
+    if (!showToc) return;
+    const headings = normalized
       .map((item) => document.getElementById(item.id))
       .filter((node): node is HTMLElement => Boolean(node));
     if (headings.length === 0) return;
 
+    const visible = new Map<string, number>();
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        const id = visible[0]?.target.id;
-        if (id) setActive(id);
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.set(entry.target.id, entry.intersectionRatio);
+          else visible.delete(entry.target.id);
+        }
+        const ordered = normalized.find((item) => visible.has(item.id));
+        if (ordered) {
+          setActive(ordered.id);
+          return;
+        }
+        const offset = 96;
+        let current = normalized[0]?.id ?? "";
+        for (const item of normalized) {
+          const el = document.getElementById(item.id);
+          if (el && el.getBoundingClientRect().top <= offset) current = item.id;
+        }
+        if (current) setActive(current);
       },
-      { rootMargin: "-80px 0px -60% 0px", threshold: [0.15, 0.4, 0.75] },
+      { rootMargin: "-88px 0px -62% 0px", threshold: [0, 0.15, 0.4, 0.75, 1] },
     );
 
     for (const heading of headings) observer.observe(heading);
-    return () => observer.disconnect();
-  }, [items]);
+    function onHash() {
+      const hash = window.location.hash.slice(1);
+      if (normalized.some((item) => item.id === hash)) setActive(hash);
+    }
+    window.addEventListener("hashchange", onHash);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("hashchange", onHash);
+    };
+  }, [normalized, showToc]);
 
-  if (items.length === 0 && !promo) return null;
+  useEffect(() => {
+    const container = navRef.current;
+    const child = activeRef.current;
+    if (!container || !child) return;
+    scrollChildIntoContainer(container, child);
+  }, [active, expandedId]);
+
+  if (!showToc && !promo) return null;
 
   return (
-    <nav aria-label="On this page" data-testid="docs-toc">
-      {items.length >= 2 ? (
+    <nav ref={navRef} aria-label="On this page" data-testid="docs-toc" className="docs-toc">
+      {showToc ? (
         <>
           <p className="font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">On this page</p>
-          <ul className="relative mt-2 space-y-0.5 border-l border-border text-[13px]">
-            {items.map((item) => (
-              <li key={item.id}>
-                <a
-                  href={`#${item.id}`}
-                  className={cn(
-                    "relative block py-1 pr-2 hover:text-foreground",
-                    item.level === 3 ? "pl-5" : "pl-3",
-                    active === item.id
-                      ? "font-medium text-foreground before:absolute before:top-1 before:bottom-1 before:left-[-1px] before:w-0.5 before:rounded-full before:bg-brand"
-                      : "text-muted-foreground",
-                  )}
-                >
-                  {item.text}
-                </a>
-              </li>
-            ))}
+          <ul className="docs-toc__list">
+            {sections.map((section) => {
+              const expanded = section.id === expandedId && section.children.length > 0;
+              const sectionActive = active === section.id;
+              return (
+                <li key={section.id}>
+                  <a
+                    ref={sectionActive ? activeRef : undefined}
+                    href={`#${section.id}`}
+                    className={cn("docs-toc__link", sectionActive && "docs-toc__link--active")}
+                  >
+                    {section.label}
+                  </a>
+                  {expanded ? (
+                    <ul className="docs-toc__sub">
+                      {section.children.map((child) => {
+                        const childActive = active === child.id;
+                        return (
+                          <li key={child.id}>
+                            <a
+                              ref={childActive ? activeRef : undefined}
+                              href={`#${child.id}`}
+                              className={cn("docs-toc__link docs-toc__link--child", childActive && "docs-toc__link--active")}
+                            >
+                              {child.label}
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         </>
       ) : null}
-      {promo === undefined ? (
-        <div className={cn("rounded-lg border border-border bg-white p-4", items.length >= 2 && "mt-6")}>
-          <p className="text-sm font-semibold">Build your own table</p>
-          <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
-            Create and customize HTML tables with our free visual generator.
-          </p>
-          <Link href="/#generator" className="mt-3 inline-flex text-[13px] font-medium text-brand-dark hover:underline">
-            Open Generator →
-          </Link>
-        </div>
-      ) : (
-        <div className={cn(items.length >= 2 && "mt-6")}>{promo}</div>
-      )}
+      {promo ? <div className={cn(showToc && "mt-6")}>{promo}</div> : null}
     </nav>
   );
 }

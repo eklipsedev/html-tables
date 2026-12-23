@@ -1,13 +1,9 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { createMetadata } from "@/lib/seo";
 
 export const metadata = {
-  ...createMetadata({
-    title: "Page not found — HTML Tables",
-    description: "The page you're looking for may have moved or no longer exists.",
-    path: "/404",
-  }),
+  title: "Page not found — HTML Tables",
+  description: "The page you're looking for may have moved or no longer exists.",
   robots: { index: false, follow: true },
 };
 

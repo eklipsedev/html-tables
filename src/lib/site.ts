@@ -1,5 +1,6 @@
 export const SITE_ORIGIN = "https://www.htmltables.io";
 export const SITE_NAME = "HTML Tables";
+export const SITE_LOGO_URL = `${SITE_ORIGIN}/icon`;
 export const PRODUCTION_HOSTS = ["www.htmltables.io", "htmltables.io"] as const;
 
 export const implementedNav = {

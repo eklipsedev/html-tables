@@ -3,6 +3,7 @@ import { StudioClient } from "../studio-client";
 
 export const metadata = {
   title: "HTML Tables Studio",
+  description: "Private Sanity Studio for HTML Tables content. This route is not indexed.",
   robots: { index: false, follow: false },
 };
 

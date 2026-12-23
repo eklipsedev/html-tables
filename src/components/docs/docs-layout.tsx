@@ -25,17 +25,18 @@ export function DocsLayout({
           browseLabel={browseLabel}
           browse={<DocsSidebar items={sidebarItems} activeSlug={activeSlug} currentHref={currentHref} />}
           toc={toc}
+          minimumSections={2}
         />
       }
     >
       <div className="docs-wrap py-6 md:py-10">
-        <div className="grid items-start gap-8 xl:grid-cols-[220px_minmax(0,1fr)_200px] lg:grid-cols-[220px_minmax(0,1fr)]">
-          <aside className="hidden self-start lg:sticky lg:top-[calc(var(--header-height)+16px)] lg:block lg:max-h-[calc(100dvh-var(--header-height)-32px)] lg:overflow-y-auto">
+        <div className="docs-page-grid">
+          <aside className="docs-aside hidden lg:block">
             <DocsSidebar items={sidebarItems} activeSlug={activeSlug} currentHref={currentHref} />
           </aside>
           <div className="min-w-0">{children}</div>
-          <aside className="hidden self-start xl:sticky xl:top-[calc(var(--header-height)+16px)] xl:block xl:max-h-[calc(100dvh-var(--header-height)-32px)] xl:overflow-y-auto">
-            {toc && toc.length > 0 ? <DocsToc items={toc} /> : null}
+          <aside className="docs-aside hidden min-[1400px]:block">
+            {toc && toc.length > 0 ? <DocsToc items={toc} minimumSections={2} /> : null}
           </aside>
         </div>
       </div>

@@ -37,7 +37,6 @@ export default async function AttributesIndexPage() {
         crumbs={[{ label: "Home", href: "/" }, { label: "HTML Attributes" }]}
         eyebrow="Developer reference"
         title="HTML Table Attributes"
-        token="colspan"
         description={
           <>
             Explore the {htmlAttributes.length} HTML attributes that change how table cells occupy the grid.

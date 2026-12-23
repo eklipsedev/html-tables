@@ -110,18 +110,60 @@ export const callout = defineType({
       },
       initialValue: "note",
     }),
-    defineField({ name: "heading", type: "string", description: "Optional heading. Defaults to the tone label." }),
+    defineField({ name: "heading", type: "string", description: "Optional heading. Defaults to the tone label. Not included in the table of contents." }),
     defineField({ name: "text", type: "text", rows: 3, description: "Existing documents store callout copy in this field." }),
+    defineField({
+      name: "body",
+      title: "Rich body",
+      type: "array",
+      of: [
+        defineArrayMember({
+          type: "block",
+          styles: [{ title: "Normal", value: "normal" }],
+          lists: [
+            { title: "Bullet", value: "bullet" },
+            { title: "Numbered", value: "number" },
+          ],
+          marks: {
+            decorators: [
+              { title: "Strong", value: "strong" },
+              { title: "Emphasis", value: "em" },
+              { title: "Inline code", value: "code" },
+            ],
+            annotations: [{ name: "link", type: "object", fields: [defineField({ name: "href", type: "string" })] }],
+          },
+        }),
+      ],
+      description: "Optional rich text. When present, this is rendered instead of the plain text field.",
+    }),
   ],
 });
 
 export const generatorCta = defineType({
   name: "generatorCta",
-  title: "Generator call to action",
+  title: "Inline product action",
   type: "object",
+  preview: {
+    select: { title: "heading", subtitle: "text" },
+    prepare: ({ title, subtitle }) => ({
+      title: title || "Build this table visually",
+      subtitle: subtitle || "HTML Table Generator",
+    }),
+  },
   fields: [
-    defineField({ name: "heading", type: "string" }),
-    defineField({ name: "text", type: "text", rows: 2 }),
+    defineField({
+      name: "heading",
+      type: "string",
+      initialValue: "Build this table visually",
+      description: "Inline product action, distinct from educational callouts.",
+    }),
+    defineField({ name: "text", type: "text", rows: 2, initialValue: "Create a table using our free HTML Table Generator, customize its appearance, and copy the finished HTML and CSS." }),
+    defineField({
+      name: "href",
+      type: "string",
+      initialValue: "/#generator",
+      description: "Generator, converter, or other product path.",
+    }),
     defineField({
       name: "primaryLabel",
       type: "string",

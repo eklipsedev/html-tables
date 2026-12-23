@@ -21,19 +21,19 @@ export function ArticleMeta({
   const showUpdated = Boolean(updated && updated !== published);
 
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-6">
-      <div className="flex min-w-0 items-center gap-3">
+    <div className="article-meta">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={image} alt="" className="size-10 rounded-full object-cover" width={40} height={40} />
         ) : (
-          <span className="flex size-10 items-center justify-center rounded-full bg-brand-soft font-mono text-[12px] font-medium text-brand-dark">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft font-mono text-[12px] font-medium text-brand-dark">
             {authorInitials(name)}
           </span>
         )}
         <div className="min-w-0">
           <p className="text-sm font-medium text-foreground">{name}</p>
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-[13px] leading-5 text-muted-foreground">
             {published ? (
               <>
                 Published{" "}

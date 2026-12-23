@@ -8,6 +8,9 @@ import {
   type AnatomyElement,
 } from "@/lib/content/anatomy-example";
 
+const sectionFrame =
+  "outline outline-offset-[-1px] motion-safe:transition-[outline-color]";
+
 function SelectionFrame({
   active,
   handles = false,
@@ -105,15 +108,18 @@ export function AnatomyPreview({
               <SelectionFrame active={captionOn} />
             </caption>
             <colgroup>
-              <col className={cn((colOn || groupOn) && "bg-brand-soft/80")} />
-              <col className={cn(groupOn && "bg-brand-soft/45")} />
-              <col className={cn(groupOn && "bg-brand-soft/45")} />
+              <col className={cn("w-1/3", (colOn || groupOn) && "bg-brand-soft/80")} />
+              <col className={cn("w-1/3", groupOn && "bg-brand-soft/45")} />
+              <col className={cn("w-1/3", groupOn && "bg-brand-soft/45")} />
             </colgroup>
             <thead
-              className={cn("relative bg-[#202124] text-white", headOn && "bg-brand-action")}
+              className={cn(
+                "relative bg-[#202124] text-white",
+                sectionFrame,
+                headOn ? "bg-brand-action outline-brand/90" : "outline-transparent",
+              )}
               data-anatomy="thead"
             >
-              <SelectionFrame active={headOn} />
               <tr>
                 {ANATOMY_HEADERS.map((label, index) => (
                   <th
@@ -121,7 +127,7 @@ export function AnatomyPreview({
                     scope="col"
                     data-anatomy="th"
                     className={cn(
-                      "relative px-3 py-2.5 text-[12px] font-medium",
+                      "relative w-1/3 px-3 py-2.5 text-[12px] font-medium",
                       selectable && "cursor-pointer",
                       ((thOn && index === 0) || (colspanOn && index < 2)) && "bg-brand",
                       colOn && index === 0 && "bg-brand/35",
@@ -135,8 +141,14 @@ export function AnatomyPreview({
                 ))}
               </tr>
             </thead>
-            <tbody className={cn("relative text-[12px]", bodyOn && "bg-brand-soft/70")} data-anatomy="tbody">
-              <SelectionFrame active={bodyOn} />
+            <tbody
+              className={cn(
+                "relative text-[12px]",
+                sectionFrame,
+                bodyOn ? "bg-brand-soft/70 outline-brand/90" : "outline-transparent",
+              )}
+              data-anatomy="tbody"
+            >
               {ANATOMY_BODY.map((row, rowIndex) => (
                 <tr
                   key={row[0]}
@@ -145,6 +157,8 @@ export function AnatomyPreview({
                     "relative border-t border-border",
                     rowIndex === 1 && "bg-[#f7f8fa]",
                     ((rowOn && rowIndex === 0) || (rowspanOn && rowIndex === 0)) && "bg-brand-soft",
+                    rowIndex === 0 && sectionFrame,
+                    rowIndex === 0 && rowOn ? "outline-brand/90" : rowIndex === 0 && "outline-transparent",
                   )}
                 >
                   {row.map((value, columnIndex) => {
@@ -179,15 +193,17 @@ export function AnatomyPreview({
                       </td>
                     );
                   })}
-                  <SelectionFrame active={rowOn && rowIndex === 0} />
                 </tr>
               ))}
             </tbody>
             <tfoot
-              className={cn("relative border-t border-border text-[12px] font-medium", footOn && "bg-brand-soft")}
+              className={cn(
+                "relative border-t border-border text-[12px] font-medium",
+                sectionFrame,
+                footOn ? "bg-brand-soft outline-brand/90" : "outline-transparent",
+              )}
               data-anatomy="tfoot"
             >
-              <SelectionFrame active={footOn} />
               <tr>
                 <th scope="row" colSpan={2} className="relative px-3 py-2.5 text-left font-medium">
                   {ANATOMY_FOOTER.label}

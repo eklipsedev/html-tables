@@ -24,9 +24,16 @@ type SanityArticle = {
   relatedSlugs?: Array<string | null> | null;
   relatedTagSlugs?: Array<string | null> | null;
   relatedPropertySlugs?: Array<string | null> | null;
+  tocLabels?: Array<{ heading?: string | null; label?: string | null } | null> | null;
   cta?: Partial<ArticleCta> | null;
   featuredImageUrl?: string;
   featuredImageAlt?: string;
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    canonicalPath?: string | null;
+    ogImageUrl?: string | null;
+  } | null;
 };
 
 export type ContentLoadResult<T> = {
@@ -103,9 +110,18 @@ function mapSanityArticle(doc: SanityArticle | null): Article | null {
     relatedSlugs: compactSlugs(doc.relatedSlugs),
     relatedTagSlugs: compactSlugs(doc.relatedTagSlugs),
     relatedPropertySlugs: compactSlugs(doc.relatedPropertySlugs),
+    tocLabels: (doc.tocLabels ?? [])
+      .map((item) =>
+        item?.heading && item.label ? { heading: item.heading, label: item.label } : null,
+      )
+      .filter((item): item is { heading: string; label: string } => Boolean(item)),
     cta: doc.cta ?? undefined,
     featuredImageUrl: doc.featuredImageUrl,
     featuredImageAlt: doc.featuredImageAlt,
+    seoTitle: doc.seo?.title ?? undefined,
+    seoDescription: doc.seo?.description ?? undefined,
+    canonicalPath: doc.seo?.canonicalPath ?? undefined,
+    seoImageUrl: doc.seo?.ogImageUrl ?? undefined,
   };
 }
 

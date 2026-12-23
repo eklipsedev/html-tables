@@ -6,7 +6,9 @@ import { ArticlePager } from "@/components/article/article-pager";
 import { ArticlePromoCard } from "@/components/article/article-promo";
 import { AuthorBio } from "@/components/article/author-bio";
 import { GuideSidebar } from "@/components/article/guide-sidebar";
-import { portableHeadings } from "@/components/article/portable-text";
+import { ReadingProgress } from "@/components/article/reading-progress";
+import { RelatedReferences, relatedReferenceLinks } from "@/components/article/related-references";
+import { applyTocLabels, portableHeadings } from "@/lib/article-toc";
 import { ArticleCard } from "@/components/content/article-card";
 import { EditorialLayout } from "@/components/content/editorial-layout";
 import { Breadcrumbs } from "@/components/docs/breadcrumbs";
@@ -17,8 +19,8 @@ import { adjacentArticles, relatedArticles } from "@/lib/content/article-relatio
 import { articleEyebrow, resolveArticleCta, resolveArticlePromo } from "@/lib/content/article-taxonomy";
 import { getArticle, getArticles } from "@/lib/content/provider";
 import { readingTimeMinutes } from "@/lib/reading-time";
-import { createMetadata } from "@/lib/seo";
-import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
+import { blogPostingJsonLd } from "@/lib/json-ld";
+import { createMetadata, metadataFromArticle } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const articles = await getArticles();
@@ -33,16 +35,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const article = await getArticle(slug);
   if (!article) return {};
-  return createMetadata({
-    title: `${article.title} — HTML Tables`,
-    description: article.description,
-    path: `/blog/${article.slug}`,
-    type: "article",
-    publishedTime: article.publishedAt || undefined,
-    modifiedTime: article.updatedAt || article.publishedAt || undefined,
-    authors: article.author ? [article.author] : undefined,
-    image: article.featuredImageUrl,
-  });
+  return createMetadata(metadataFromArticle(article));
 }
 
 export default async function ArticlePage({
@@ -54,11 +47,14 @@ export default async function ArticlePage({
   const [article, articles] = await Promise.all([getArticle(slug), getArticles()]);
   if (!article) notFound();
 
-  const headings = article.portableBody?.length
-    ? portableHeadings(article.portableBody)
-    : article.body.flatMap((block) =>
-        block.type === "heading" ? [{ id: block.id, text: block.text, level: block.level }] : [],
-      );
+  const headings = applyTocLabels(
+    article.portableBody?.length
+      ? portableHeadings(article.portableBody)
+      : article.body.flatMap((block) =>
+          block.type === "heading" ? [{ id: block.id, text: block.text, label: block.text, level: block.level }] : [],
+        ),
+    article.tocLabels,
+  );
   const minutes = readingTimeMinutes(article);
   const currentHref = `/blog/${article.slug}`;
   const { previous, next } = adjacentArticles(article, articles);
@@ -67,26 +63,15 @@ export default async function ArticlePage({
   });
   const cta = resolveArticleCta(article);
   const promo = resolveArticlePromo(article);
-  const published = article.publishedAt || undefined;
-  const modified = article.updatedAt || published;
-
+  const references = relatedReferenceLinks({
+    tagSlugs: article.relatedTagSlugs,
+    propertySlugs: article.relatedPropertySlugs,
+    includeGenerator: article.category?.slug !== "html-and-css",
+  });
   return (
     <main className="flex w-full flex-1 flex-col">
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "BlogPosting",
-          headline: article.title,
-          description: article.description,
-          datePublished: published,
-          dateModified: modified,
-          author: article.author ? { "@type": "Person", name: article.author } : undefined,
-          publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_ORIGIN },
-          image: article.featuredImageUrl,
-          mainEntityOfPage: `${SITE_ORIGIN}${currentHref}`,
-          url: `${SITE_ORIGIN}${currentHref}`,
-        }}
-      />
+      <JsonLd data={blogPostingJsonLd(article, currentHref)} />
+      <ReadingProgress targetId="article-body" />
       <EditorialLayout
         browseLabel="Browse guides"
         toc={headings}
@@ -102,11 +87,9 @@ export default async function ArticlePage({
               { label: article.title },
             ]}
           />
-          <p className="eyebrow mt-5">{articleEyebrow(article)}</p>
-          <h1 className="mt-2 text-[28px] leading-[1.2] font-bold tracking-[-0.03em] text-foreground sm:text-[32px] md:text-[42px]">
-            {article.title}
-          </h1>
-          <p className="mt-3 max-w-[72ch] text-[17px] leading-7 text-muted-foreground md:text-[18px]">{article.description}</p>
+          <p className="article-kicker">{articleEyebrow(article)}</p>
+          <h1 className="article-title">{article.title}</h1>
+          <p className="article-dek">{article.description}</p>
           <ArticleMeta
             name={article.author}
             image={article.authorImage}
@@ -117,6 +100,7 @@ export default async function ArticlePage({
           />
           <MobileDocNavSlot />
           <ArticleBody blocks={article.body} article={article} />
+          <RelatedReferences links={references} />
           <AuthorBio article={article} />
           <ArticlePager previous={previous} next={next} />
         </article>

@@ -21,6 +21,9 @@ test.describe("article reading experience", () => {
     await page.goto("/blog/creating-a-sticky-header-for-html-tables");
     await expect(page.getByTestId("interactive-example")).toBeVisible();
     await expect(page.getByRole("link", { name: "Open in Generator" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "On this page" })).toBeVisible();
+    await page.setViewportSize({ width: 1440, height: 900 });
     await expect(page.locator("aside").getByTestId("docs-toc")).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "On this page" }).getByText("Give the header a solid background")).toHaveCount(0);
   });
 });

@@ -28,7 +28,8 @@ describe("article relations", () => {
       exclude: [previous?.slug ?? "", next?.slug ?? ""].filter(Boolean),
     });
     expect(related.map((item) => item.slug)).not.toContain(current.slug);
-    expect(related).toHaveLength(3);
+    expect(related.length).toBeGreaterThan(0);
+    expect(related.length).toBeLessThanOrEqual(3);
     const overlap = related.filter((item) => item.slug === previous?.slug || item.slug === next?.slug);
     expect(overlap.length).toBeLessThan(related.length);
   });

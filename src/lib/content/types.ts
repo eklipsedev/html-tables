@@ -39,9 +39,14 @@ export type Article = {
   relatedSlugs?: string[];
   relatedTagSlugs?: string[];
   relatedPropertySlugs?: string[];
+  tocLabels?: Array<{ heading: string; label: string }>;
   cta?: Partial<ArticleCta>;
   featuredImageUrl?: string;
   featuredImageAlt?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  canonicalPath?: string;
+  seoImageUrl?: string;
 };
 
 export type ArticleBlock =

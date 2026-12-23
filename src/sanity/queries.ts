@@ -79,13 +79,19 @@ export const articleBySlugQuery = defineQuery(`
     publishedAt,
     updatedAt,
     cta,
-    seo,
+    seo {
+      title,
+      description,
+      canonicalPath,
+      "ogImageUrl": ogImage.asset->url
+    },
     "featuredImageUrl": featuredImage.asset->url,
     "featuredImageAlt": featuredImage.alt,
     "categories": categories[]->{ title, "slug": slug.current },
     "relatedSlugs": related[]->slug.current,
     "relatedTagSlugs": relatedElements[]->slug.current,
     "relatedPropertySlugs": relatedProperties[]->slug.current,
+    tocLabels,
     "plainText": pt::text(body),
     body[]{
       ...,
@@ -108,7 +114,9 @@ export const articleBySlugQuery = defineQuery(`
       },
       _type == "imageWithAlt" => {
         ...,
-        "url": asset->url
+        "url": asset->url,
+        "width": asset->metadata.dimensions.width,
+        "height": asset->metadata.dimensions.height
       }
     }
   }

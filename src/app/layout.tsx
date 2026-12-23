@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { createMetadata } from "@/lib/seo";
+import { SITE_ORIGIN } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,13 +15,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  ...createMetadata({
-    title: "HTML Table Generator — Build and Style Tables",
-    description:
-      "Create, customize, and export responsive HTML tables. Paste data from Excel or Google Sheets, import a CSV, or start from scratch.",
-    path: "/",
-  }),
-  icons: { icon: "/favicon.svg" },
+  metadataBase: new URL(SITE_ORIGIN),
+  title: {
+    default: "HTML Table Generator — Build and Style Tables",
+    template: "%s",
+  },
+  description:
+    "Create, customize, and export responsive HTML tables. Paste data from Excel or Google Sheets, import a CSV, or start from scratch.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#ef4444",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

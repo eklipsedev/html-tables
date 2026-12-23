@@ -56,15 +56,17 @@ function CodeView({ code, language, testId }: { code: string; language: string; 
   const lines = html.split("\n");
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 overflow-auto font-mono text-[13px] leading-6">
-      <ol className="sticky left-0 select-none border-r border-white/10 bg-code px-2 py-3 text-right text-[11px] leading-6 text-zinc-500 sm:px-2.5 sm:py-4">
-        {lines.map((_, index) => (
-          <li key={index}>{index + 1}</li>
-        ))}
-      </ol>
-      <pre className="min-w-0 flex-1 overflow-x-auto p-3 text-zinc-100 sm:p-4">
-        <code data-testid={testId} dangerouslySetInnerHTML={{ __html: html }} />
-      </pre>
+    <div className="min-h-0 min-w-0 flex-1 overflow-auto font-mono text-[13px] leading-6 [scrollbar-gutter:stable]">
+      <div className="flex w-full">
+        <ol className="sticky left-0 shrink-0 select-none border-r border-white/10 bg-code px-2 py-3 text-right text-[11px] leading-6 text-zinc-500 sm:px-2.5 sm:py-4">
+          {lines.map((_, index) => (
+            <li key={index}>{index + 1}</li>
+          ))}
+        </ol>
+        <pre className="min-w-0 flex-1 p-3 text-zinc-100 sm:p-4">
+          <code className="block w-max min-w-full" data-testid={testId} dangerouslySetInnerHTML={{ __html: html }} />
+        </pre>
+      </div>
     </div>
   );
 }
@@ -299,7 +301,7 @@ export function CodePanel() {
             <DialogTitle className="text-white">Code</DialogTitle>
             <DialogDescription className="text-zinc-400">{copyTooltip}</DialogDescription>
           </DialogHeader>
-          <div className="min-h-0 flex-1">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <CodeView code={current} language={language} />
           </div>
         </DialogContent>

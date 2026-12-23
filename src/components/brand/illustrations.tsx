@@ -1,12 +1,6 @@
 import { cn } from "cn";
 
-export function CollectionIntroArt({
-  token = "<table>",
-  className,
-}: {
-  token?: string;
-  className?: string;
-}) {
+export function CollectionIntroArt({ className }: { className?: string }) {
   return (
     <div
       className={cn(
@@ -24,9 +18,6 @@ export function CollectionIntroArt({
           maskImage: "linear-gradient(90deg, transparent, rgb(0 0 0 / 0.45) 22%, rgb(0 0 0 / 0.55) 70%, transparent 100%)",
         }}
       />
-      <p className="absolute top-[22%] right-[6%] max-w-[90%] truncate font-mono text-[52px] leading-none font-medium text-foreground/[0.08] lg:text-[64px]">
-        {token}
-      </p>
       <div className="absolute top-[46%] left-[24%] h-[26px] w-[52px] rounded-[2px] border border-brand/80 bg-brand/10">
         <span className="absolute -right-[3px] -bottom-[3px] size-1.5 bg-brand" />
       </div>
@@ -36,7 +27,7 @@ export function CollectionIntroArt({
 }
 
 export function TagsIntroArt({ className }: { className?: string }) {
-  return <CollectionIntroArt token="<table>" className={className} />;
+  return <CollectionIntroArt className={className} />;
 }
 
 export function SpreadsheetHeroGrid({ className }: { className?: string }) {

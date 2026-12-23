@@ -5,6 +5,7 @@ import { List, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { DocsToc, type TocItem } from "@/components/docs/docs-toc";
+import { shouldShowArticleToc } from "@/lib/article-toc";
 
 const MobileDocNavContext = createContext<ReactNode>(null);
 
@@ -15,25 +16,37 @@ export function MobileDocNavProvider({ value, children }: { value: ReactNode; ch
 export function MobileDocNavSlot() {
   const nav = useContext(MobileDocNavContext);
   if (!nav) return null;
-  return <div className="lg:hidden">{nav}</div>;
+  return <div className="article-mobile-nav min-[1400px]:hidden">{nav}</div>;
 }
 
 export function MobileDocNav({
   browseLabel,
   browse,
   toc,
+  minimumSections = 2,
 }: {
   browseLabel: string;
   browse: ReactNode;
   toc?: TocItem[];
+  minimumSections?: number;
 }) {
-  const showToc = Boolean(toc && toc.length >= 2);
+  const tocItems = toc ?? [];
+  const showToc = shouldShowArticleToc(
+    tocItems.map((item) => ({
+      id: item.id,
+      text: item.text,
+      label: "label" in item && item.label ? item.label : item.text,
+      level: item.level === 3 ? 3 : 2,
+    })),
+    minimumSections,
+  );
 
   return (
-    <div className="mt-5 flex gap-2">
+    <div className="mt-6 flex gap-2">
+      <div className="min-w-0 flex-1 lg:hidden">
       <Sheet>
         <SheetTrigger asChild>
-          <Button variant="outline" className="h-11 min-w-0 flex-1 justify-center gap-2">
+          <Button variant="outline" className="h-11 w-full justify-center gap-2 text-[13px]">
             <Menu className="size-4" />
             {browseLabel}
           </Button>
@@ -48,10 +61,11 @@ export function MobileDocNav({
           <div className="overflow-y-auto px-4 py-3">{browse}</div>
         </SheetContent>
       </Sheet>
+      </div>
       {showToc ? (
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="outline" className="h-11 min-w-0 flex-1 justify-center gap-2">
+            <Button variant="outline" className="h-11 min-w-0 flex-1 justify-center gap-2 text-[13px]">
               <List className="size-4" />
               On this page
             </Button>
@@ -64,7 +78,7 @@ export function MobileDocNav({
               <SheetTitle className="pr-10 text-left">On this page</SheetTitle>
             </SheetHeader>
             <div className="overflow-y-auto px-4 py-3">
-              <DocsToc items={toc ?? []} />
+              <DocsToc items={tocItems} minimumSections={minimumSections} />
             </div>
           </SheetContent>
         </Sheet>

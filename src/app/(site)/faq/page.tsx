@@ -5,13 +5,15 @@ import { HomeCta } from "@/components/home/home-cta";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import { faqs } from "@/lib/content/reference";
+import { faqAnswerText, faqPageJsonLd } from "@/lib/json-ld";
 import { createMetadata } from "@/lib/seo";
 import { implementedNav, SITE_ORIGIN } from "@/lib/site";
 
-const DESCRIPTION = "Short answers about the HTML table generator, data privacy, and when to use tables.";
+const DESCRIPTION =
+  "Answers about the free HTML table generator, pasting spreadsheet data, browser-only privacy, and when HTML tables are the right markup.";
 
 export const metadata = createMetadata({
-  title: "FAQ — HTML Tables",
+  title: "FAQ — Generator, Privacy, and When to Use Tables",
   description: DESCRIPTION,
   path: "/faq",
 });
@@ -20,23 +22,15 @@ export default function FaqIndexPage() {
   return (
     <main className="flex w-full flex-1 flex-col">
       <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          name: "Frequently asked questions",
-          url: `${SITE_ORIGIN}/faq`,
-          mainEntity: faqs.map((item) => ({
-            "@type": "Question",
-            name: item.question,
-            acceptedAnswer: { "@type": "Answer", text: item.description },
-          })),
-        }}
+        data={faqPageJsonLd(
+          faqs.map((item) => ({ question: item.question, answer: faqAnswerText(item) })),
+          `${SITE_ORIGIN}/faq`,
+        )}
       />
       <CollectionHero
         crumbs={[{ label: "Home", href: "/" }, { label: "FAQ" }]}
         eyebrow="Learn"
         title="Frequently asked questions"
-        token="FAQ"
         description={
           <>
             {faqs.length} concise answers about HTML tables, the generator, and keeping your data in the browser.

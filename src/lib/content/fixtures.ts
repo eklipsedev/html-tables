@@ -46,6 +46,7 @@ export const stickyHeaderArticle: Article = {
 </table>`,
     },
     { type: "heading", level: 2, text: "Add the sticky CSS", id: "add-the-sticky-css" },
+    { type: "heading", level: 3, text: "Give the header a solid background", id: "give-the-header-a-solid-background" },
     {
       type: "code",
       language: "css",

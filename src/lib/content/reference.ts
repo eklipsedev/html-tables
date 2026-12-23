@@ -8,7 +8,7 @@ export const htmlAttributes: ReferenceDoc[] = [
   {
     slug: "rowspan",
     title: "HTML rowspan attribute",
-    description: "rowspan makes a td or th cell span multiple rows.",
+    description: "rowspan makes a td or th cell span multiple rows so grouped labels stay aligned with the data they describe.",
     body: [
       { type: "paragraph", text: "Set rowspan to the number of rows the cell should cover. Later rows in that span omit the covered cell. Use it for grouped labels, not as a layout hack." },
       { type: "paragraph", text: "Syntax for a single cell looks like this:" },
@@ -39,7 +39,7 @@ export const htmlAttributes: ReferenceDoc[] = [
   {
     slug: "colspan",
     title: "HTML colspan attribute",
-    description: "colspan makes a td or th cell span multiple columns.",
+    description: "colspan makes a td or th cell span multiple columns, which is useful for grouped headers without breaking the table grid.",
     body: [
       { type: "paragraph", text: "Set colspan to the number of columns the cell should cover. The rest of the row should contain fewer cells so the total still matches the table width." },
       { type: "code", language: "html", code: `<th colspan="2">Contact</th>` },
@@ -67,7 +67,7 @@ export const cssProperties: ReferenceDoc[] = [
   {
     slug: "background-color",
     title: "CSS background-color for tables",
-    description: "background-color sets the background of a table, row, or cell.",
+    description: "background-color sets the background of a table, row, or cell so headers, stripes, and highlights stay easy to scan.",
     body: [
       { type: "paragraph", text: "Apply background-color to th for a header band, to td for body cells, or to tr:nth-child(even) for stripes. Cell backgrounds usually win over a table background." },
       { type: "code", language: "css", code: `th { background-color: #eceff1; }` },
@@ -76,7 +76,7 @@ export const cssProperties: ReferenceDoc[] = [
   {
     slug: "font-size",
     title: "CSS font-size for tables",
-    description: "font-size controls the text size inside table cells.",
+    description: "font-size controls the text size inside table cells so dense spreadsheets stay readable without shrinking type too far.",
     body: [
       { type: "paragraph", text: "Set font-size on the table or its cells. Keep body text large enough to read, and avoid shrinking type just to fit more columns on a phone. Prefer horizontal scrolling for wide tables." },
       { type: "code", language: "css", code: `table { font-size: 14px; }` },
@@ -85,7 +85,7 @@ export const cssProperties: ReferenceDoc[] = [
   {
     slug: "vertical-align",
     title: "CSS vertical-align for tables",
-    description: "vertical-align positions cell content at the top, middle, or bottom.",
+    description: "vertical-align positions cell content at the top, middle, or bottom, which helps when a row mixes short labels and longer text.",
     body: [
       { type: "paragraph", text: "Table cells default to middle alignment in many browsers. Use top when a row contains mixed content lengths, such as a short label next to a paragraph." },
       { type: "code", language: "css", code: `td { vertical-align: top; }` },
@@ -94,7 +94,7 @@ export const cssProperties: ReferenceDoc[] = [
   {
     slug: "white-space",
     title: "CSS white-space for tables",
-    description: "white-space controls wrapping and preserved spaces inside cells.",
+    description: "white-space controls wrapping and preserved spaces inside cells, which is useful for prices, dates, and code-like values.",
     body: [
       { type: "paragraph", text: "nowrap keeps a value on one line, which is useful for prices and dates. On small screens, pair nowrap with a scrollable wrapper so the table does not overflow the page." },
       { type: "code", language: "css", code: `td { white-space: nowrap; }` },
@@ -234,7 +234,8 @@ export const converters: ConverterDoc[] = [
   {
     slug: "csv-to-html-table",
     title: "CSV to HTML Table",
-    description: "Upload a CSV or paste spreadsheet data and export a semantic HTML table.",
+    description:
+      "Upload a CSV or paste spreadsheet cells and export a semantic HTML table in your browser. Nothing is uploaded to a server.",
     intro:
       "Turn a CSV file into a semantic HTML table in your browser. Quoted commas, empty cells, and the first header row are preserved. Nothing is uploaded to a server.",
     steps: [
@@ -264,7 +265,8 @@ export const converters: ConverterDoc[] = [
   {
     slug: "excel-to-html-table",
     title: "Excel to HTML Table",
-    description: "Convert Excel data to an HTML table by pasting cells or importing a CSV.",
+    description:
+      "Convert Excel data to an HTML table by pasting a cell range or importing a CSV export. Native .xlsx files stay on your computer.",
     intro:
       "Copy cells directly from Excel and paste them into the editor, or save your spreadsheet as a CSV file to import it. Native .xlsx files are not uploaded or parsed.",
     steps: [
@@ -294,7 +296,8 @@ export const converters: ConverterDoc[] = [
   {
     slug: "google-sheets-to-html-table",
     title: "Google Sheets to HTML Table",
-    description: "Turn a Google Sheets range into an HTML table by pasting or importing CSV.",
+    description:
+      "Turn a Google Sheets range into an HTML table by pasting cells or importing a CSV download. Conversion runs entirely in this browser.",
     intro:
       "Copy a range in Google Sheets and paste it into the generator, or download the sheet as CSV and import that file. Conversion happens in your browser.",
     steps: [
@@ -324,7 +327,8 @@ export const converters: ConverterDoc[] = [
   {
     slug: "markdown-to-html-table",
     title: "Markdown to HTML Table",
-    description: "Paste a Markdown table and convert it into HTML.",
+    description:
+      "Paste a GitHub-style Markdown pipe table and convert it into semantic HTML, including the header row and alignment separator.",
     intro: "Paste a GitHub-style pipe table into Import. The header row and alignment separator are detected automatically.",
     steps: [
       "Copy a Markdown table, including the header and --- separator.",
@@ -350,7 +354,8 @@ export const converters: ConverterDoc[] = [
   {
     slug: "json-to-html-table",
     title: "JSON to HTML Table",
-    description: "Convert JSON rows or objects into an HTML table.",
+    description:
+      "Convert JSON arrays of objects, arrays of arrays, or column/row documents into a semantic HTML table without leaving the browser.",
     intro: "Paste JSON as an array of objects, an array of arrays, or an object with columns and rows. Nested values are stringified.",
     steps: [
       "Copy JSON that represents rows of data.",
