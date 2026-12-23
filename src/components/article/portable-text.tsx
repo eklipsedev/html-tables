@@ -165,7 +165,7 @@ const components: PortableTextComponents = {
     ),
     comparisonTable: ({ value }) => {
       const config = isRecord(value.config) ? value.config : value;
-      const rows = Array.isArray(config.rows) ? config.rows : [];
+      const rows = Array.isArray(config.rows) ? (config.rows as unknown[]) : [];
       if (!rows.length) return null;
       return (
         <div className="table_component" role="region" tabIndex={0}>
@@ -174,7 +174,7 @@ const components: PortableTextComponents = {
             <tbody>
               {rows.map((row, rowIndex) => {
                 const record = isRecord(row) ? row : {};
-                const cells = Array.isArray(record.cells) ? record.cells : [];
+                const cells = Array.isArray(record.cells) ? (record.cells as unknown[]) : [];
                 const Tag = record.kind === "header" ? "th" : "td";
                 return (
                   <tr key={rowIndex}>
