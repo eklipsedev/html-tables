@@ -443,7 +443,7 @@ async function run() {
       });
 
   mkdirSync(SNAPSHOT_DIR, { recursive: true });
-  const authorId = "author.josh-hartman";
+  const authorId = "author-josh-hartman";
   const authorImageUrl =
     "https://cdn.prod.website-files.com/62d6f7046a38086a75086622/655c35a225d668c29f92f1d4_twitter-pic.webp";
   const authorImageId = client ? await uploadImage(client, authorImageUrl, "josh-hartman.webp") : null;
@@ -465,7 +465,7 @@ async function run() {
 
   const categoryIds = {};
   for (const [slug, title] of Object.values(CATEGORIES).reduce((map, [id, title]) => map.set(id, title), new Map())) {
-    const id = `category.${slug}`;
+    const id = `category-${slug}`;
     categoryIds[slug] = id;
     const categoryDoc = {
       _id: id,
@@ -492,7 +492,7 @@ async function run() {
         featuredImage = { _type: "imageWithAlt", alt: source.title, asset: { _type: "reference", _ref: assetId } };
       }
     }
-    const id = `article.${slug}`;
+    const id = `article-${slug}`;
     const articleDoc = {
       _id: id,
       _type: "article",
@@ -525,9 +525,9 @@ async function run() {
   if (client) {
     for (const [slug, related] of Object.entries(RELATED)) {
       await client
-        .patch(`article.${slug}`)
+        .patch(`article-${slug}`)
         .set({
-          related: related.map((item) => ({ _type: "reference", _key: key(), _ref: `article.${item}` })),
+          related: related.map((item) => ({ _type: "reference", _key: key(), _ref: `article-${item}` })),
         })
         .commit();
     }
@@ -537,7 +537,7 @@ async function run() {
       _type: "homePage",
       heading: "HTML Table Generator",
       intro: "Create, customize, and export responsive HTML tables.",
-      featuredArticles: FEATURED.map((slug) => ({ _type: "reference", _key: key(), _ref: `article.${slug}` })),
+      featuredArticles: FEATURED.map((slug) => ({ _type: "reference", _key: key(), _ref: `article-${slug}` })),
     });
   }
 
