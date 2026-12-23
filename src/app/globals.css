@@ -460,16 +460,78 @@ html[data-focus-mode] [data-site-chrome] {
   mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.55), transparent 88%);
 }
 
-.editor-canvas-grid {
-  background-color: var(--background);
-  background-image:
-    linear-gradient(to right, rgb(226 228 233 / 0.55) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(226 228 233 / 0.55) 1px, transparent 1px);
-  background-size: 24px 24px;
+.generator-editor-panel {
+  container-type: inline-size;
+  container-name: editor;
 }
 
-.generator-preview table {
+.editor-canvas-grid {
+  background-color: #f8f9fa;
+  background-image:
+    linear-gradient(to right, rgb(24 24 27 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(24 24 27 / 0.035) 1px, transparent 1px);
+  background-size: 24px 24px;
+  padding: 10px;
+}
+
+.table-editor-surface {
   width: 100%;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 12px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 3%);
+}
+
+@container editor (min-width: 420px) {
+  .editor-canvas-grid {
+    padding: 14px;
+  }
+
+  .table-editor-surface {
+    padding: 16px;
+  }
+}
+
+@container editor (min-width: 640px) {
+  .editor-canvas-grid {
+    padding: 20px;
+  }
+
+  .table-editor-surface {
+    padding: 24px;
+  }
+}
+
+.table-editor-insert {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border: 1px dashed #d4d4d8;
+  background: #fafafa;
+  color: var(--muted-foreground);
+  border-radius: 8px;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.table-editor-insert:hover:not(:disabled) {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+
+.table-editor-insert:focus-visible {
+  outline: 2px solid var(--brand-action);
+  outline-offset: 2px;
+}
+
+.table-editor-insert:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
 }
 
 .generator-preview.preview-mode a {

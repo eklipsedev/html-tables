@@ -64,7 +64,7 @@ export function PresetPreviewButton({
       type="button"
       onClick={onSelect}
       className={cn(
-        "flex h-full flex-col rounded-md border border-border bg-white p-1.5 text-left transition-colors duration-150 hover:border-brand/40",
+        "flex h-full min-h-[76px] flex-col rounded-md border border-border bg-white p-1.5 text-left transition-colors duration-150 hover:border-brand/40",
         selected && "border-brand bg-brand-soft/40 ring-2 ring-brand/30",
       )}
     >

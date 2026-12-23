@@ -26,6 +26,7 @@ import {
 import { createDefaultTable, createSampleTable, serializeTable } from "@/lib/table-engine";
 import { useGeneratorStore } from "@/stores/generator-store";
 import { CodePanel } from "./code-panel";
+import { CollapsedPanelRail } from "./collapsed-panel-rail";
 import { ImportDialog } from "./import-dialog";
 import { GeneratorSidebar } from "./sidebar";
 import { TableEditor } from "./table-editor";
@@ -41,7 +42,10 @@ export function GeneratorApp() {
   const setSaveStatus = useGeneratorStore((state) => state.setSaveStatus);
   const mobileMode = useGeneratorStore((state) => state.mobileMode);
   const setMobileMode = useGeneratorStore((state) => state.setMobileMode);
+  const settingsCollapsed = useGeneratorStore((state) => state.settingsCollapsed);
+  const setSettingsCollapsed = useGeneratorStore((state) => state.setSettingsCollapsed);
   const codeCollapsed = useGeneratorStore((state) => state.codeCollapsed);
+  const setCodeCollapsed = useGeneratorStore((state) => state.setCodeCollapsed);
   const pendingExample = useGeneratorStore((state) => state.pendingExample);
   const setPendingExample = useGeneratorStore((state) => state.setPendingExample);
   const loadTable = useGeneratorStore((state) => state.loadTable);
@@ -209,15 +213,37 @@ export function GeneratorApp() {
           </Button>
         ))}
       </div>
-      <div className={`grid min-h-0 gap-3 lg:grid-cols-[280px_minmax(0,1fr)_minmax(300px,380px)] xl:grid-cols-[280px_minmax(0,1fr)_400px] ${focusMode ? "h-full min-h-0" : "h-[min(74vh,800px)] min-h-[520px]"}`}>
+      <div className={`grid min-h-0 gap-3 lg:grid-cols-[auto_minmax(0,1fr)_auto] ${focusMode ? "h-full min-h-0" : "h-[min(74vh,800px)] min-h-[520px]"}`}>
         <div className={`${mobileMode === "style" ? "block" : "hidden"} min-h-0 lg:block`}>
-          <GeneratorSidebar />
+          {settingsCollapsed ? (
+            <>
+              <CollapsedPanelRail panel="settings" onShow={() => setSettingsCollapsed(false)} />
+              <div className="lg:hidden">
+                <GeneratorSidebar />
+              </div>
+            </>
+          ) : (
+            <div className="h-full lg:w-[280px]">
+              <GeneratorSidebar />
+            </div>
+          )}
         </div>
         <div className={`${mobileMode === "edit" ? "flex" : "hidden"} min-h-0 min-w-0 flex-col lg:flex`}>
           <TableEditor />
         </div>
-        <div className={`${mobileMode === "code" ? "block" : "hidden"} min-h-0 min-w-0 ${codeCollapsed ? "lg:hidden" : "lg:block"}`}>
-          <CodePanel />
+        <div className={`${mobileMode === "code" ? "block" : "hidden"} min-h-0 min-w-0 lg:block`}>
+          {codeCollapsed ? (
+            <>
+              <CollapsedPanelRail panel="code" onShow={() => setCodeCollapsed(false)} />
+              <div className="lg:hidden">
+                <CodePanel />
+              </div>
+            </>
+          ) : (
+            <div className="h-full min-w-0 lg:w-[min(380px,100%)] xl:w-[400px]">
+              <CodePanel />
+            </div>
+          )}
         </div>
       </div>
       <p className={`flex items-start gap-2 text-[13px] leading-5 text-muted-foreground ${focusMode ? "hidden" : ""}`}>

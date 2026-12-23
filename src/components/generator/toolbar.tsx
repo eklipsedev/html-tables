@@ -15,7 +15,6 @@ import {
   Minimize2,
   MoreHorizontal,
   Redo2,
-  RotateCcw,
   Strikethrough,
   Underline,
   Undo2,
@@ -130,6 +129,8 @@ export function GeneratorToolbar() {
   const table = useGeneratorStore((state) => state.table);
   const setCodeCollapsed = useGeneratorStore((state) => state.setCodeCollapsed);
   const codeCollapsed = useGeneratorStore((state) => state.codeCollapsed);
+  const setSettingsCollapsed = useGeneratorStore((state) => state.setSettingsCollapsed);
+  const settingsCollapsed = useGeneratorStore((state) => state.settingsCollapsed);
   const focusMode = useGeneratorStore((state) => state.focusMode);
   const setFocusMode = useGeneratorStore((state) => state.setFocusMode);
   const copiedFormat = useGeneratorStore((state) => state.copiedFormat);
@@ -176,12 +177,38 @@ export function GeneratorToolbar() {
         </Group>
         <Divider />
         <Group>
-          <IconButton label="Add row" onClick={addTableRow} variant="outline">
-            <BetweenHorizontalStart />
-          </IconButton>
-          <IconButton label="Add column" onClick={addTableColumn} variant="outline">
-            <BetweenVerticalStart />
-          </IconButton>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-label="Add row"
+                onClick={addTableRow}
+                className="text-foreground"
+              >
+                <BetweenHorizontalStart />
+                <span className="hidden lg:inline">+ Row</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Add row</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-label="Add column"
+                onClick={addTableColumn}
+                className="text-foreground"
+              >
+                <BetweenVerticalStart />
+                <span className="hidden lg:inline">+ Column</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Add column</TooltipContent>
+          </Tooltip>
         </Group>
         <Divider />
         <Group className="hidden md:flex">
@@ -259,7 +286,10 @@ export function GeneratorToolbar() {
                 <Download />
                 Download CSV
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setCodeCollapsed(!codeCollapsed)}>
+              <DropdownMenuItem className="hidden lg:flex" onClick={() => setSettingsCollapsed(!settingsCollapsed)}>
+                {settingsCollapsed ? "Show table settings" : "Hide table settings"}
+              </DropdownMenuItem>
+              <DropdownMenuItem className="hidden lg:flex" onClick={() => setCodeCollapsed(!codeCollapsed)}>
                 {codeCollapsed ? "Show code panel" : "Hide code panel"}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setPersistEnabled(!persistEnabled)}>
@@ -267,9 +297,9 @@ export function GeneratorToolbar() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <IconButton label="Reset styles" onClick={resetTableStyles}>
-            <RotateCcw />
-          </IconButton>
+        </Group>
+        <Divider />
+        <Group>
           <IconButton
             label={focusMode ? "Exit focus mode" : "Enter focus mode"}
             shortcut="Esc"

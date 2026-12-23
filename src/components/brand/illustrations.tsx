@@ -42,7 +42,7 @@ export function TagsIntroArt({ className }: { className?: string }) {
 export function SpreadsheetHeroGrid({ className }: { className?: string }) {
   return (
     <div
-      className={cn("pointer-events-none absolute inset-y-0 right-0 w-[min(42%,28rem)] overflow-hidden", className)}
+      className={cn("pointer-events-none absolute top-0 right-0 bottom-10 w-[min(42%,28rem)] overflow-hidden", className)}
       aria-hidden="true"
     >
       <div
@@ -54,13 +54,13 @@ export function SpreadsheetHeroGrid({ className }: { className?: string }) {
           maskImage: "linear-gradient(90deg, transparent, rgb(0 0 0 / 0.55) 18%, rgb(0 0 0 / 0.7) 70%, transparent 100%)",
         }}
       />
-      <div className="absolute top-[26%] left-[22%] h-[28px] w-[64px] rounded-[2px] border border-brand bg-brand/10">
+      <div className="absolute top-[16%] left-[22%] h-[26px] w-[56px] rounded-[2px] border border-brand bg-brand/10">
         <span className="absolute -right-[3px] -bottom-[3px] size-1.5 bg-brand" />
       </div>
-      <div className="absolute top-[42%] left-[46%] h-[56px] w-[96px] rounded-[2px] border border-brand bg-brand/[0.07]">
+      <div className="absolute top-[20%] left-[44%] h-[48px] w-[88px] rounded-[2px] border border-brand bg-brand/[0.07]">
         <span className="absolute -right-[3px] -bottom-[3px] size-1.5 bg-brand" />
       </div>
-      <div className="absolute top-[18%] right-[18%] h-[28px] w-[32px] rounded-[2px] border border-brand/80 bg-white/40">
+      <div className="absolute top-[10%] right-[16%] h-[26px] w-[32px] rounded-[2px] border border-brand/80 bg-white/40">
         <span className="absolute -right-[3px] -bottom-[3px] size-1.5 bg-brand" />
       </div>
     </div>

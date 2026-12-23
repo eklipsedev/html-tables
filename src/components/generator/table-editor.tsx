@@ -1,11 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { generateCss } from "@/lib/table-engine";
-import { parseClipboardText } from "@/lib/table-engine";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
+import { DEFAULT_IMPORT_LIMITS, generateCss, hasMeaningfulTableContent, parseClipboardText } from "@/lib/table-engine";
 import { useGeneratorStore } from "@/stores/generator-store";
-import { Plus } from "lucide-react";
+import { ClipboardPaste, Plus } from "lucide-react";
+import { GeneratorPanelHeader } from "./panel-header";
 import { cn } from "cn";
+
+function getPasteShortcut() {
+  const platform = window.navigator.platform.toLowerCase();
+  const agent = window.navigator.userAgent.toLowerCase();
+  return platform.includes("mac") || agent.includes("mac") ? "⌘V" : "Ctrl+V";
+}
 
 function CellView({
   text,
@@ -36,10 +42,22 @@ export function TableEditor() {
   const addTableRow = useGeneratorStore((state) => state.addTableRow);
   const addTableColumn = useGeneratorStore((state) => state.addTableColumn);
   const setPreviewMode = useGeneratorStore((state) => state.setPreviewMode);
+  const setImportOpen = useGeneratorStore((state) => state.setImportOpen);
   const pasteAtSelection = useGeneratorStore((state) => state.pasteAtSelection);
   const editorRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
   const [draft, setDraft] = useState<string | null>(null);
+  const [addColumnOffset, setAddColumnOffset] = useState(0);
+  const pasteShortcut = useSyncExternalStore(
+    () => () => {},
+    getPasteShortcut,
+    () => "Ctrl+V",
+  );
   const css = useMemo(() => generateCss({ ...table, export: { ...table.export, minify: false } }), [table]);
+  const fillWidth = table.styles.width.unit === "%";
+  const canAddRow = table.rows.length < DEFAULT_IMPORT_LIMITS.maxRows;
+  const canAddColumn = table.columns.length < DEFAULT_IMPORT_LIMITS.maxColumns;
+  const showEmptyHint = !previewMode && !hasMeaningfulTableContent(table);
 
   useEffect(() => {
     if (!editing || previewMode || !editorRef.current || !selection) return;
@@ -51,6 +69,25 @@ export function TableEditor() {
     selectionRange?.removeAllRanges();
     selectionRange?.addRange(range);
   }, [editing, selection, draft, previewMode]);
+
+  useLayoutEffect(() => {
+    function updateOffset() {
+      const tableEl = tableRef.current;
+      const firstRow = tableEl?.querySelector("tr");
+      if (!tableEl || !firstRow) {
+        setAddColumnOffset(0);
+        return;
+      }
+      setAddColumnOffset(firstRow.getBoundingClientRect().top - tableEl.getBoundingClientRect().top);
+    }
+
+    updateOffset();
+    const tableEl = tableRef.current;
+    if (!tableEl || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(updateOffset);
+    observer.observe(tableEl);
+    return () => observer.disconnect();
+  }, [table.caption, table.styles.captionSide, table.rows.length, table.columns.length, previewMode]);
 
   function moveSelection(rowDelta: number, columnDelta: number) {
     if (!selection) return;
@@ -110,11 +147,64 @@ export function TableEditor() {
     );
   }
 
+  const tableNode = (
+    <table
+      ref={tableRef}
+      className={!table.export.includeResponsiveWrapper ? table.className : undefined}
+      role="grid"
+      aria-label={table.caption || "Editable table"}
+    >
+      {table.caption ? <caption>{table.caption}</caption> : null}
+      {table.rows.some((row) => row.kind === "header") ? (
+        <thead>
+          {table.rows
+            .filter((row) => row.kind === "header")
+            .map((row) => {
+              const rowIndex = table.rows.findIndex((item) => item.id === row.id);
+              return (
+                <tr key={row.id}>
+                  {row.cells.map((cell, columnIndex) => renderCell(rowIndex, columnIndex, cell, "th"))}
+                </tr>
+              );
+            })}
+        </thead>
+      ) : null}
+      <tbody>
+        {table.rows
+          .filter((row) => row.kind === "body")
+          .map((row) => {
+            const rowIndex = table.rows.findIndex((item) => item.id === row.id);
+            return (
+              <tr key={row.id}>
+                {row.cells.map((cell, columnIndex) => {
+                  const headerColumn = table.hasHeaderColumn && columnIndex === 0;
+                  return renderCell(rowIndex, columnIndex, cell, headerColumn ? "th" : "td");
+                })}
+              </tr>
+            );
+          })}
+      </tbody>
+      {table.rows.some((row) => row.kind === "footer") ? (
+        <tfoot>
+          {table.rows
+            .filter((row) => row.kind === "footer")
+            .map((row) => {
+              const rowIndex = table.rows.findIndex((item) => item.id === row.id);
+              return (
+                <tr key={row.id}>
+                  {row.cells.map((cell, columnIndex) => renderCell(rowIndex, columnIndex, cell, "td"))}
+                </tr>
+              );
+            })}
+        </tfoot>
+      ) : null}
+    </table>
+  );
+
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-white shadow-[var(--shadow-panel)]">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
-        <h2 className="text-[13px] font-semibold">Table editor</h2>
-        <div className="ml-auto flex rounded-md border border-border p-0.5" role="group" aria-label="Editor mode">
+    <div className="generator-editor-panel flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-white shadow-[var(--shadow-panel)]">
+      <GeneratorPanelHeader title="Table editor">
+        <div className="flex rounded-md border border-border p-0.5" role="group" aria-label="Editor mode">
           <button
             type="button"
             className={cn(
@@ -138,10 +228,10 @@ export function TableEditor() {
             Preview
           </button>
         </div>
-      </div>
+      </GeneratorPanelHeader>
       <div
         className={cn(
-          "generator-preview editor-canvas-grid min-h-0 flex-1 overflow-auto p-5",
+          "generator-preview editor-canvas-grid min-h-0 flex-1 overflow-auto",
           previewMode && "preview-mode",
         )}
         data-testid="table-canvas"
@@ -163,83 +253,73 @@ export function TableEditor() {
         }}
       >
         <style>{css}</style>
-        <div className={cn("relative bg-white", table.export.includeResponsiveWrapper ? table.className : undefined)}>
-          <div className="flex items-start gap-2">
-          <table
-            className={!table.export.includeResponsiveWrapper ? table.className : undefined}
-            role="grid"
-            aria-label={table.caption || "Editable table"}
+        <div
+          className={cn(
+            "table-editor-surface",
+            fillWidth ? "w-full" : "w-max min-w-full",
+          )}
+        >
+          <div
+            className={cn(
+              "grid items-start gap-x-3 gap-y-2.5",
+              previewMode ? "grid-cols-1" : fillWidth ? "grid-cols-[minmax(0,1fr)_auto]" : "grid-cols-[max-content_auto]",
+            )}
           >
-            {table.caption ? <caption>{table.caption}</caption> : null}
-            {table.rows.some((row) => row.kind === "header") ? (
-              <thead>
-                {table.rows
-                  .filter((row) => row.kind === "header")
-                  .map((row) => {
-                    const rowIndex = table.rows.findIndex((item) => item.id === row.id);
-                    return (
-                      <tr key={row.id}>
-                        {row.cells.map((cell, columnIndex) => renderCell(rowIndex, columnIndex, cell, "th"))}
-                      </tr>
-                    );
-                  })}
-              </thead>
-            ) : null}
-            <tbody>
-              {table.rows
-                .filter((row) => row.kind === "body")
-                .map((row) => {
-                  const rowIndex = table.rows.findIndex((item) => item.id === row.id);
-                  return (
-                    <tr key={row.id}>
-                      {row.cells.map((cell, columnIndex) => {
-                        const headerColumn = table.hasHeaderColumn && columnIndex === 0;
-                        return renderCell(rowIndex, columnIndex, cell, headerColumn ? "th" : "td");
-                      })}
-                    </tr>
-                  );
-                })}
-            </tbody>
-            {table.rows.some((row) => row.kind === "footer") ? (
-              <tfoot>
-                {table.rows
-                  .filter((row) => row.kind === "footer")
-                  .map((row) => {
-                    const rowIndex = table.rows.findIndex((item) => item.id === row.id);
-                    return (
-                      <tr key={row.id}>
-                        {row.cells.map((cell, columnIndex) => renderCell(rowIndex, columnIndex, cell, "td"))}
-                      </tr>
-                    );
-                  })}
-              </tfoot>
-            ) : null}
-          </table>
-          {!previewMode ? (
-            <button
-              type="button"
-              className="mt-8 hidden h-auto min-h-8 shrink-0 rounded-md border border-dashed border-border px-1.5 text-muted-foreground hover:border-brand/50 hover:text-brand-dark lg:inline-flex lg:items-center"
-              aria-label="Add column"
-              onClick={addTableColumn}
+            <div
+              className={cn("min-w-0 overflow-visible", table.export.includeResponsiveWrapper ? table.className : undefined)}
+              style={{ overflow: "visible" }}
             >
-              <Plus className="size-3.5" />
-            </button>
-          ) : null}
+              {tableNode}
+            </div>
+            {!previewMode ? (
+              <button
+                type="button"
+                className="table-editor-insert size-9 min-h-9 min-w-9 self-start"
+                style={{ marginTop: addColumnOffset }}
+                aria-label="Add column"
+                title="Add column"
+                disabled={!canAddColumn}
+                onClick={addTableColumn}
+              >
+                <Plus className="size-3.5" />
+                <span className="sr-only">Add column</span>
+              </button>
+            ) : null}
+            {!previewMode ? (
+              <button
+                type="button"
+                className="table-editor-insert h-9 min-h-9 w-full text-[12px] font-medium"
+                aria-label="Add row"
+                disabled={!canAddRow}
+                onClick={addTableRow}
+              >
+                <Plus className="size-3.5" />
+                Add row
+              </button>
+            ) : null}
+            {showEmptyHint ? (
+              <p
+                className="col-start-1 mt-0.5 flex items-center gap-1.5 text-[12px] leading-4 text-muted-foreground"
+                data-testid="empty-table-hint"
+              >
+                <ClipboardPaste className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  Paste spreadsheet data with {pasteShortcut} or{" "}
+                  <button
+                    type="button"
+                    className="underline decoration-border underline-offset-2 hover:text-foreground"
+                    onClick={() => setImportOpen(true)}
+                  >
+                    import a CSV file
+                  </button>
+                  .
+                </span>
+              </p>
+            ) : null}
           </div>
-          {!previewMode ? (
-            <button
-              type="button"
-              className="mt-2 inline-flex w-full items-center justify-center gap-1 rounded-md border border-dashed border-border py-1.5 text-[12px] text-muted-foreground hover:border-brand/50 hover:text-brand-dark"
-              aria-label="Add row"
-              onClick={addTableRow}
-            >
-              <Plus className="size-3.5" />
-              Add row
-            </button>
-          ) : null}
         </div>
       </div>
-      <div className="flex items-center justify-between border-t border-border px-3 py-2 text-[12px] text-muted-foreground">
+      <div className="flex items-center justify-between border-t border-border px-4 py-2 text-[12px] text-muted-foreground">
         <span>
           {dataRows} data rows · {table.columns.length} columns
           {table.hasFooter ? " · footer" : ""}

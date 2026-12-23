@@ -3,6 +3,7 @@ export * from "./clipboard";
 export * from "./css";
 export * from "./csv";
 export * from "./defaults";
+export * from "./empty-table";
 export * from "./escape";
 export * from "./history";
 export * from "./html";

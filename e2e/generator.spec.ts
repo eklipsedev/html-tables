@@ -94,7 +94,7 @@ test.describe("generator", () => {
 
   test("reset controls restore defaults", async ({ page }) => {
     await page.getByTestId("caption-input").fill("Changed");
-    await page.getByRole("button", { name: "More" }).click();
+    await page.getByRole("button", { name: "More actions" }).click();
     await page.getByTestId("reset-table").click();
     await expect(page.getByTestId("caption-input")).toHaveValue("Table 1");
   });
@@ -107,6 +107,23 @@ test.describe("generator", () => {
     await page.getByRole("button", { name: "Keep current table" }).click();
     await expect(page.getByTestId("caption-input")).toHaveValue("Keep me");
   });
+});
+
+test("desktop side panels collapse and restore", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByTestId("style-sidebar")).toBeVisible();
+  await expect(page.getByTestId("code-panel")).toBeVisible();
+  await page.getByTestId("hide-settings-panel").click();
+  await expect(page.getByTestId("style-sidebar")).toBeHidden();
+  await page.getByTestId("show-settings-panel").click();
+  await expect(page.getByTestId("style-sidebar")).toBeVisible();
+  await page.getByTestId("hide-code-panel").click();
+  await expect(page.getByTestId("code-panel")).toBeHidden();
+  await page.getByTestId("show-code-panel").click();
+  await expect(page.getByTestId("code-panel")).toBeVisible();
 });
 
 test("mobile layout remains usable", async ({ page }) => {

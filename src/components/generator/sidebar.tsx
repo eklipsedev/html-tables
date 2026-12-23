@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 import {
   Columns3,
   Download,
+  Info,
   LayoutTemplate,
+  PanelLeftClose,
   Palette,
   SlidersHorizontal,
   Square,
@@ -15,8 +17,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { DEFAULT_STYLES, STYLE_PRESETS, type CssLength, type CssUnit, type StylePresetId, type TableStyles } from "@/lib/table-engine";
 import { useGeneratorStore } from "@/stores/generator-store";
+import { GeneratorPanelHeader } from "./panel-header";
 import { PresetPreviewButton } from "./preset-preview";
 
 const UNITS: CssUnit[] = ["px", "%", "em", "rem", "ch", "vh", "vw"];
@@ -78,7 +83,7 @@ function ColorField({
 
 function SectionTrigger({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <AccordionTrigger className="py-2.5 text-[13px] hover:no-underline">
+    <AccordionTrigger className="py-2.5 text-[13px] leading-5 hover:no-underline">
       <span className="flex items-center gap-2">
         <span className="text-muted-foreground">{icon}</span>
         {children}
@@ -98,17 +103,32 @@ export function GeneratorSidebar() {
   const setHasHeaderColumn = useGeneratorStore((state) => state.setHasHeaderColumn);
   const setHasFooter = useGeneratorStore((state) => state.setHasFooter);
   const applyStylePreset = useGeneratorStore((state) => state.applyStylePreset);
+  const setSettingsCollapsed = useGeneratorStore((state) => state.setSettingsCollapsed);
   const styles = table.styles;
 
   return (
     <aside className="flex h-full min-h-0 w-full flex-col overflow-auto rounded-lg border border-border bg-white shadow-[var(--shadow-panel)]" data-testid="style-sidebar">
-      <div className="flex items-center gap-2 border-b border-border px-3.5 py-2.5">
-        <SlidersHorizontal className="size-3.5 text-muted-foreground" aria-hidden="true" />
-        <h2 className="text-[13px] font-semibold">Table settings</h2>
-      </div>
-      <div className="space-y-2.5 border-b border-border p-3.5">
+      <GeneratorPanelHeader title="Table settings" icon={<SlidersHorizontal className="size-3.5" aria-hidden="true" />}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              className="hidden text-muted-foreground lg:inline-flex"
+              aria-label="Hide table settings"
+              data-testid="hide-settings-panel"
+              onClick={() => setSettingsCollapsed(true)}
+            >
+              <PanelLeftClose />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Hide table settings</TooltipContent>
+        </Tooltip>
+      </GeneratorPanelHeader>
+      <div className="space-y-2.5 border-b border-border p-4">
         <Label className="text-[13px]">Presets</Label>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 items-stretch gap-2">
           {(Object.keys(STYLE_PRESETS) as StylePresetId[]).map((id) => (
             <PresetPreviewButton
               key={id}
@@ -119,27 +139,48 @@ export function GeneratorSidebar() {
           ))}
         </div>
       </div>
-      <Accordion type="multiple" defaultValue={["structure", "appearance", "export"]} className="space-y-1 px-3.5 pb-4">
+      <Accordion type="multiple" defaultValue={["structure", "appearance", "export"]} className="space-y-1 px-4 pb-4">
         <AccordionItem value="structure">
           <SectionTrigger icon={<Columns3 className="size-3.5" />}>Structure</SectionTrigger>
           <AccordionContent className="space-y-3">
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <Label htmlFor="row-count" className="mb-1.5">
-                  {table.hasHeaderRow ? "Rows (including header)" : "Rows"}
-                </Label>
+            <div className="grid grid-cols-2 items-start gap-2">
+              <div className="min-w-0">
+                <div className="mb-1.5 flex h-4 items-center gap-1">
+                  <Label htmlFor="row-count" className="text-[13px]">
+                    Rows
+                  </Label>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        className="inline-flex size-4 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
+                        aria-label="Row count includes header and footer rows when those are enabled."
+                        aria-describedby="row-count-help"
+                      >
+                        <Info className="size-3.5" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent>Includes header and footer rows when enabled.</TooltipContent>
+                  </Tooltip>
+                </div>
+                <p id="row-count-help" className="sr-only">
+                  This count includes the header row and footer row when those options are enabled.
+                </p>
                 <Input
                   id="row-count"
                   type="number"
                   min={1}
                   value={table.rows.length}
+                  aria-describedby="row-count-help"
                   onChange={(event) => resize(table.columns.length, Number(event.target.value))}
                 />
               </div>
-              <div>
-                <Label htmlFor="column-count" className="mb-1.5">
-                  Columns
-                </Label>
+              <div className="min-w-0">
+                <div className="mb-1.5 flex h-4 items-center">
+                  <Label htmlFor="column-count" className="text-[13px]">
+                    Columns
+                  </Label>
+                </div>
                 <Input
                   id="column-count"
                   type="number"

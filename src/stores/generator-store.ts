@@ -54,6 +54,7 @@ type GeneratorState = {
   lastSavedAt: string | null;
   hydrated: boolean;
   mobileMode: MobileMode;
+  settingsCollapsed: boolean;
   codeCollapsed: boolean;
   previewMode: boolean;
   importOpen: boolean;
@@ -69,6 +70,7 @@ type GeneratorState = {
   setSelection: (selection: Selection) => void;
   setEditing: (editing: boolean) => void;
   setMobileMode: (mode: MobileMode) => void;
+  setSettingsCollapsed: (collapsed: boolean) => void;
   setCodeCollapsed: (collapsed: boolean) => void;
   setPreviewMode: (previewMode: boolean) => void;
   setImportOpen: (open: boolean) => void;
@@ -126,6 +128,7 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => ({
   lastSavedAt: null,
   hydrated: false,
   mobileMode: "edit",
+  settingsCollapsed: false,
   codeCollapsed: false,
   previewMode: false,
   importOpen: false,
@@ -159,6 +162,7 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => ({
   setSelection: (selection) => set({ selection }),
   setEditing: (editing) => set({ editing }),
   setMobileMode: (mobileMode) => set({ mobileMode }),
+  setSettingsCollapsed: (settingsCollapsed) => set({ settingsCollapsed }),
   setCodeCollapsed: (codeCollapsed) => set({ codeCollapsed }),
   setPreviewMode: (previewMode) => set({ previewMode, editing: previewMode ? false : get().editing }),
   setImportOpen: (importOpen) => set({ importOpen }),
