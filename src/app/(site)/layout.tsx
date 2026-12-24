@@ -1,9 +1,11 @@
+import { GoogleAnalytics } from "@next/third-parties/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getArticles } from "@/lib/content/provider";
 import { organizationJsonLd } from "@/lib/json-ld";
 import { buildSearchIndex } from "@/lib/search";
+import { GA_MEASUREMENT_ID, shouldLoadGoogleAnalytics } from "@/lib/site";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const articles = await getArticles();
@@ -22,6 +24,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         {children}
       </div>
       <SiteFooter />
+      {shouldLoadGoogleAnalytics() ? <GoogleAnalytics gaId={GA_MEASUREMENT_ID} /> : null}
     </>
   );
 }

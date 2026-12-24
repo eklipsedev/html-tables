@@ -19,6 +19,7 @@
     "migrate:webflow-articles:prepare": "node scripts/migrate-webflow-articles.mjs --prepare-only"
   },
   "dependencies": {
+    "@next/third-parties": "^16.5.3",
     "@portabletext/block-tools": "^6.0.11",
     "@portabletext/react": "^8.0.3",
     "@sanity/client": "^8.18.0",

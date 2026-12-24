@@ -23,17 +23,31 @@ export default function PrivacyPolicyPage() {
           migration so original data remains recoverable.
         </p>
         <p>
-          This site does not currently include advertising pixels, affiliate links, a newsletter, visitor
-          accounts, or a contact form. Editorial pages may request published articles from Sanity, a
-          content host. Those requests do not include visitor table data.
+          This site does not currently include advertising pixels, affiliate links, a newsletter, or
+          visitor accounts. Editorial pages may request published articles from Sanity, a content host.
+          Those requests do not include visitor table data.
+        </p>
+        <p>
+          On the public production site we use Google Analytics 4 to understand which pages are visited.
+          Google may set cookies or similar identifiers and collect usage data such as the page URL,
+          approximate location, and device information. Table contents, pasted data, and uploaded files
+          are not sent to Google Analytics. Google&apos;s own practices are described in the{" "}
+          <a
+            className="text-foreground underline underline-offset-2"
+            href="https://policies.google.com/privacy"
+            rel="noreferrer"
+          >
+            Google Privacy Policy
+          </a>
+          .
         </p>
         <p>
           The site is hosted on Vercel. Hosting providers may keep standard request logs such as IP
           address, user agent, and the requested URL. This page does not claim that no logs exist.
         </p>
         <p>
-          If analytics, error reporting, or a public contact email is added later, this policy should be
-          updated before those features ship.
+          If error reporting or additional tracking is added later, this policy should be updated before
+          those features ship.
         </p>
       </div>
     </main>

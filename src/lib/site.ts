@@ -32,6 +32,20 @@ export function isProductionDeployment(): boolean {
   return process.env.VERCEL_ENV === "production";
 }
 
+/** GA4 Measurement ID. Not a secret; override with NEXT_PUBLIC_GA_MEASUREMENT_ID. */
+export const GA_MEASUREMENT_ID =
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "G-SS5MTSG9YX";
+
+export function shouldLoadGoogleAnalytics(): boolean {
+  if (!GA_MEASUREMENT_ID) {
+    return false;
+  }
+  if (process.env.VERCEL_ENV) {
+    return isProductionDeployment();
+  }
+  return process.env.NODE_ENV === "production";
+}
+
 export function shouldIndexSite(host?: string | null): boolean {
   if (host != null && host !== "") {
     return isPublicProductionHost(host);
